@@ -22,7 +22,7 @@ We consider the second order linear dynamic equation (3.1)
 ## Main statements
 
 * `BPCh3.L2_linear_comb` / `BPCh3.IsSolution.linear_comb` (Theorem 3.1).
-* `BPCh3.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness).
+* `BPCh3.IsSolution.eq_of_initial` (Theorem 3.4, uniqueness) is in `BPCh3.Uniqueness`.
 
 ## Implementation notes
 
@@ -89,7 +89,7 @@ theorem eventually_mem_kappa {t : ℝ} (ht : t ∈ T.kappa) :
       (eventually_ne_nhds hne).filter_mono nhdsWithin_le_nhds] with s hs hsm
     by_contra hk
     exact hsm (hmax s hs hk)
-  · push_neg at hm
+  · push Not at hm
     filter_upwards [self_mem_nhdsWithin] with s hs using hm s hs
 
 /-- A `Δ`-derivative at `t ∈ T^{κ²}` only depends on values on `T^κ`. -/
@@ -116,7 +116,7 @@ theorem hasDeltaDerivAt_deltaDeriv_linear_comb {y₁ y₂ : ℝ → ℂ} (hy₁ 
       (a * T.deltaDeriv (T.deltaDeriv y₁) t + b * T.deltaDeriv (T.deltaDeriv y₂) t) t :=
   ((((hy₁.2 t ht).hasDeltaDerivAt).const_mul a).add
     (((hy₂.2 t ht).hasDeltaDerivAt).const_mul b)).congr_kappa ht
-    (fun s hs ↦ (deltaDeriv_linear_comb hy₁ hy₂ a b hs).symm)
+    (fun _ hs ↦ (deltaDeriv_linear_comb hy₁ hy₂ a b hs).symm)
 
 theorem IsTwiceDeltaDiff.linear_comb {y₁ y₂ : ℝ → ℂ} (hy₁ : IsTwiceDeltaDiff T y₁)
     (hy₂ : IsTwiceDeltaDiff T y₂) (a b : ℂ) :
@@ -154,14 +154,5 @@ theorem IsSolution.add_homogeneous {p q f u v : ℝ → ℂ} (hu : IsSolution T 
   simp only [one_mul] at hL
   rw [hL, hu.2 t ht, hv.2 t ht]
   simp
-
-/-- **Theorem 3.4** (uniqueness part). Two solutions of a regressive equation `L₂ y = f` with
-the same initial data at `t₀ ∈ T^{κ²}` agree on `T^κ`. (The book takes `t₀ ∈ T^κ`; see the
-module docstring for why `t₀ ∈ T^{κ²}` is needed with this definition of `T^{κ²}`.) -/
-theorem IsSolution.eq_of_initial {p q f y z : ℝ → ℂ} (hreg : IsRegressiveEq T p q f)
-    (hy : IsSolution T p q f y) (hz : IsSolution T p q f z) {t₀ : ℝ} (ht₀ : t₀ ∈ kappa2 T)
-    (h₀ : y t₀ = z t₀) (h₁ : T.deltaDeriv y t₀ = T.deltaDeriv z t₀) :
-    ∀ t ∈ T.kappa, y t = z t := by
-  sorry
 
 end BPCh3
