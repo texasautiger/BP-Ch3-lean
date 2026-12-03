@@ -32,8 +32,25 @@ Each entry names the Lean declaration that carries the decision. These notes wil
    them while proving. Parts (xi)–(xii) (convolutions of `sin_α`, `cos_α` with `h_k`) are not yet
    stated: they need the printed page.
 
+4. **Initial point in `T^κ` for the IVP formulas (agreed 2026-12-03).** Theorems 3.24, 3.32
+   and 3.34 state `t₀ ∈ T`, but the initial condition `y^Δ(t₀) = y₀'` only makes sense where
+   `y^Δ(t₀)` is determined, i.e. `t₀ ∈ T^κ` (at a left-scattered maximum every value is a
+   `Δ`-derivative). Lean takes `t₀ ∈ T^κ` in these theorems, as the book already does in
+   Theorem 3.16 (`BPCh3.fundamental_coshΔ_mul_deltaExp`, `BPCh3.fundamental_cosΔ_mul_deltaExp`,
+   `BPCh3.fundamental_reductionOfOrder`). For the same reason the Wronskian formula in
+   Theorem 3.16 is stated on `T^κ` (`BPCh3.fundamental_deltaExp`).
+
+5. **`p ∈ C_rd` in Lemmas 3.18 and 3.26.** The book's standing hypothesis `p ∈ C_rd`
+   (Definition 3.17) is an explicit argument of `BPCh3.hasDeltaDerivAt_coshΔ`,
+   `BPCh3.coshΔ_sq_sub_sinhΔ_sq`, `BPCh3.hasDeltaDerivAt_cosΔ`, `BPCh3.cosΔ_sq_add_sinΔ_sq`;
+   it does not follow from `∓μp² ∈ ℛ`.
+
 ## Other formalization choices
 
+- **Proof notes.** Theorem 3.7 also covers the degenerate case `T^{κ²} = ∅` (then
+  `T^κ` has at most one point). Theorems 3.24 and 3.32 are proved by writing
+  `cosh_{q/(1+μp)} e_p`, `sinh_{q/(1+μp)} e_p` (and the trigonometric analogues) as combinations
+  of `e_{p±q}` (`e_{p±iq}`), using `p ⊕ ±q/(1+μp) = p ± q`, and then reusing Theorem 3.16.
 - **`T^{κ²}`** is `{t ∈ T^κ | σ(t) ∈ T^κ}` (`BPCh3.kappa2`). For `T` unbounded above,
   `T^{κ²} = T^κ = T`. At a point of `T^κ ∖ T^{κ²}` (e.g. `t = 1` in `[0, 1] ∪ {2}`) the equation
   places no constraint on `y^Δ`, so Theorem 3.4 and Abel's theorems (3.10, 3.13, 3.14) take

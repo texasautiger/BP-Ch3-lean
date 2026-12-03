@@ -166,9 +166,11 @@ $\cos_p = (e_{ip} + e_{-ip})/2$, $\sin_p = (e_{ip} - e_{-ip})/(2i)$.
 \label{lem:3_15}
 \lean{BPCh3.isRegressiveEq_const_iff}
 \uses{def:regressive_eq}
+\leanok
 (3.8) is regressive iff both characteristic roots are regressive.
 \end{lemma}
 \begin{proof}
+\leanok
 $(1 + \lambda_1\mu)(1 + \lambda_2\mu) = 1 - \alpha\mu + \beta\mu^2$.
 \end{proof}
 
@@ -176,10 +178,12 @@ $(1 + \lambda_1\mu)(1 + \lambda_2\mu) = 1 - \alpha\mu + \beta\mu^2$.
 \label{thm:3_16}
 \lean{BPCh3.fundamental_deltaExp}
 \uses{lem:3_15, thm:3_7}
+\leanok
 For distinct roots, $e_{\lambda_1}, e_{\lambda_2}$ form a fundamental system of (3.8), with
 $W = (\lambda_2 - \lambda_1) e_{\lambda_1 \cplus \lambda_2}$.
 \end{theorem}
 \begin{proof}
+\leanok
 $e_\lambda^{\ddelta\ddelta} + \alpha e_\lambda^\ddelta + \beta e_\lambda = (\lambda^2 + \alpha\lambda +
 \beta) e_\lambda$; then Theorem 3.7.
 \end{proof}
@@ -188,10 +192,12 @@ $e_\lambda^{\ddelta\ddelta} + \alpha e_\lambda^\ddelta + \beta e_\lambda = (\lam
 \label{lem:3_18}
 \lean{BPCh3.hasDeltaDerivAt_coshΔ, BPCh3.coshΔ_sq_sub_sinhΔ_sq}
 \uses{def:hyp_trig}
+\leanok
 $\cosh_p^\ddelta = p \sinh_p$, $\sinh_p^\ddelta = p\cosh_p$,
 $\cosh_p^2 - \sinh_p^2 = e_{-\mu p^2}$.
 \end{lemma}
 \begin{proof}
+\leanok
 $e_p e_{-p} = e_{p \cplus (-p)} = e_{-\mu p^2}$.
 \end{proof}
 
@@ -199,9 +205,11 @@ $e_p e_{-p} = e_{p \cplus (-p)} = e_{-\mu p^2}$.
 \label{thm:3_21}
 \lean{BPCh3.isSolution_coshΔ, BPCh3.fundamental_coshΔ_sinhΔ}
 \uses{lem:3_18, thm:3_7}
+\leanok
 $\cosh_\gamma, \sinh_\gamma$ form a fundamental system of $y^{\ddelta\ddelta} - \gamma^2 y = 0$.
 \end{theorem}
 \begin{proof}
+\leanok
 Lemma 3.18; $W(t_0) = \gamma$.
 \end{proof}
 
@@ -209,10 +217,12 @@ Lemma 3.18; $W(t_0) = \gamma$.
 \label{thm:3_24}
 \lean{BPCh3.fundamental_coshΔ_mul_deltaExp}
 \uses{thm:3_16, lem:3_18}
+\leanok
 For $\alpha^2 - 4\beta > 0$: $e_p\cosh_{q/(1+\mu p)}$, $e_p\sinh_{q/(1+\mu p)}$ form a
 fundamental system with Wronskian $q e_{\mu\beta - \alpha}$.
 \end{theorem}
 \begin{proof}
+\leanok
 $p \cplus \pm q/(1 + \mu p) = p \pm q$ and Theorem 3.16.
 \end{proof}
 
@@ -220,9 +230,11 @@ $p \cplus \pm q/(1 + \mu p) = p \pm q$ and Theorem 3.16.
 \label{lem:3_26}
 \lean{BPCh3.hasDeltaDerivAt_cosΔ, BPCh3.cosΔ_sq_add_sinΔ_sq}
 \uses{def:hyp_trig}
+\leanok
 $\cos_p^\ddelta = -p \sin_p$, $\sin_p^\ddelta = p \cos_p$, $\cos_p^2 + \sin_p^2 = e_{\mu p^2}$.
 \end{lemma}
 \begin{proof}
+\leanok
 As for Lemma 3.18.
 \end{proof}
 
@@ -230,11 +242,13 @@ As for Lemma 3.18.
 \label{thm:3_32}
 \lean{BPCh3.fundamental_cosΔ_sinΔ, BPCh3.fundamental_cosΔ_mul_deltaExp}
 \uses{lem:3_26, thm:3_16}
+\leanok
 $\cos_\gamma, \sin_\gamma$ form a fundamental system of $y^{\ddelta\ddelta} + \gamma^2 y = 0$; for
 $\alpha^2 - 4\beta < 0$, $e_p \cos_{q/(1+\mu p)}$, $e_p\sin_{q/(1+\mu p)}$ form a fundamental
 system of (3.8).
 \end{theorem}
 \begin{proof}
+\leanok
 As for Theorems 3.21 and 3.24 (Exercise 3.33).
 \end{proof}
 
@@ -242,12 +256,14 @@ As for Theorems 3.21 and 3.24 (Exercise 3.33).
 \label{thm:3_34}
 \lean{BPCh3.fundamental_reductionOfOrder}
 \uses{thm:3_7, thm:abel}
+\leanok
 For a double root $p = -\alpha/2 \in \Reg$, $e_p$ and $e_p\int_{t_0}^t \frac{\ddelta\tau}{1 +
 p\mu(\tau)}$ form a fundamental system of (3.8), with Wronskian $e_{\mu\beta - \alpha}$. (The
 printed Wronskian $e_{\mu\alpha^2/4}$ disagrees with Abel's theorem; on $\T = \R$ it is $1$
 instead of $e^{-\alpha(t - t_0)}$.)
 \end{theorem}
 \begin{proof}
+\leanok
 Substitute $y = v e_p$ (Exercise 3.35).
 \end{proof}
 
@@ -255,10 +271,12 @@ Substitute $y = v e_p$ (Exercise 3.35).
 \label{ex:3_37}
 \lean{BPCh3.reals_reductionOfOrder, BPCh3.integers_reductionOfOrder}
 \uses{def:L2}
+\leanok
 On $\R$, $t e^{pt}$ solves $y'' - 2py' + p^2 y = 0$; on $\Z$, $t(1+p)^t$ solves
 $\ddelta^2 y - 2p\ddelta y + p^2 y = 0$.
 \end{example}
 \begin{proof}
+\leanok
 Direct computation.
 \end{proof}
 
