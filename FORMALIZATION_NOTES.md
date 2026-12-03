@@ -45,8 +45,15 @@ Each entry names the Lean declaration that carries the decision. These notes wil
    `BPCh3.coshΔ_sq_sub_sinhΔ_sq`, `BPCh3.hasDeltaDerivAt_cosΔ`, `BPCh3.cosΔ_sq_add_sinΔ_sq`;
    it does not follow from `∓μp² ∈ ℛ`.
 
+6. **Theorem 3.63.** The regressivity condition (3.36) is kept as a hypothesis (`_hreg`) to
+   match the book, but the proof does not use it: the hypotheses `λᵢ/t ∈ ℛ` are what is needed
+   (`BPCh3.eulerCauchy_fundamental`).
+
 ## Other formalization choices
 
+- **Theorem 3.45** is stated in `BPCh3/NonconstantCoeff.lean` (not with §3.4) because it is
+  proved from Theorems 3.49 and 3.50 (`z = q` solves the Riccati equation (3.29)). The second
+  half (every solution is a combination) is proved on `T^κ` via Theorems 3.12 and 3.7.
 - **Proof notes.** Theorem 3.7 also covers the degenerate case `T^{κ²} = ∅` (then
   `T^κ` has at most one point). Theorems 3.24 and 3.32 are proved by writing
   `cosh_{q/(1+μp)} e_p`, `sinh_{q/(1+μp)} e_p` (and the trigonometric analogues) as combinations
