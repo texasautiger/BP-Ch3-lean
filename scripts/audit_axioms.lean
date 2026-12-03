@@ -74,3 +74,5 @@ import BPCh3
 #print axioms BPCh3.isSolution_iff_isSolutionSigma
 #print axioms BPCh3.abel_sigma
 #print axioms BPCh3.wronskian_const
+#print axioms BPCh3.conv_sinΔ_taylorMono
+#print axioms BPCh3.conv_cosΔ_taylorMono

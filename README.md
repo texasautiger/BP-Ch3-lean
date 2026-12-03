@@ -26,8 +26,8 @@ which formalizes Chapters 1–2 of the same book (the AFTS core library).
 
 **Status:** every stated result of §3.1–3.10 is proved, with no `sorry`. Theorem 3.4 is proved
 in its uniqueness form; existence (the book's Corollary 5.90, from Chapter 5) is deferred. The
-`h_k`-kernel cases of Theorem 3.106 and Corollary 3.110 (which need Theorem 1.117) and
-Theorem 3.112 (xi)–(xii) are not yet stated. Departures from the printed text are listed in
+`h_k`-kernel cases of Theorem 3.106 and Corollary 3.110 (which need Theorem 1.117) are not
+yet stated. Departures from the printed text are listed in
 [`FORMALIZATION_NOTES.md`](FORMALIZATION_NOTES.md).
 
 ## Build
