@@ -25,11 +25,10 @@ jobs:
 
       - uses: leanprover/lean-action@v1
 
-      # During development the statements carry `sorry`; set STRICT to "true" once every
-      # proof is complete (release phase) to make this the AFTS gate.
+      # Release phase: every proof is complete, so this step is the AFTS gate.
       - name: Verify zero sorrys and standard axioms
         env:
-          STRICT: "false"
+          STRICT: "true"
         run: |
           echo "sorry count: $(grep -rnwE 'sorry' BPCh3.lean BPCh3/ | wc -l)"
           if [ "$STRICT" = "true" ]; then
