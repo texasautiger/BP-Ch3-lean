@@ -286,10 +286,12 @@ Direct computation.
 \label{thm:3_43}
 \lean{BPCh3.factored_form, BPCh3.factored_form_const}
 \uses{def:L2}
+\leanok
 If $a = p^\sigma + q$, $b = pq - p^\ddelta$ (or $p$ constant, $a = p + q$, $b = pq$), then
 $y^{\ddelta\ddelta} - a y^\ddelta + b y = (y^\ddelta - py)^\ddelta - q(y^\ddelta - py)$.
 \end{theorem}
 \begin{proof}
+\leanok
 Product rule.
 \end{proof}
 
@@ -304,10 +306,12 @@ $z^{\langle 2 \rangle} = z^2/(1 + \mu z) = -z(\cminus z)$.
 \label{thm:3_45}
 \lean{BPCh3.general_solution_angleSq}
 \uses{def:angleSq, def:sigma_eq, thm:abel_sigma, thm:3_12, thm:3_4}
+\leanok
 The general solution of $x^{\ddelta\ddelta} - q^{\langle 2 \rangle} x^\sigma = 0$ is
 $\alpha e_q + \beta e_q \int_{t_0}^t \frac{e_q^2(t_0, \tau)}{1 + q\mu(\tau)}\ddelta\tau$.
 \end{theorem}
 \begin{proof}
+\leanok
 Reduction of order with the constant Wronskian of Corollary 3.14.
 \end{proof}
 
@@ -315,12 +319,14 @@ Reduction of order with the constant Wronskian of Corollary 3.14.
 \label{thm:3_49}
 \lean{BPCh3.isSolutionSigma_deltaExp_of_riccati, BPCh3.ivp_solution_of_riccati}
 \uses{def:angleSq, def:sigma_eq, thm:abel_sigma}
+\leanok
 If $z \in \Reg$ solves $z^\ddelta + z^{\langle 2 \rangle} + p z^\sigma + q = 0$, then $e_z$ solves
 (3.6), and the IVP for (3.6) is solved by
 $e_z(t, t_0)\bigl[x_0 + (x_0' - x_0 z(t_0)) \int_{t_0}^t \frac{e_{z \cplus z \cplus p}(t_0, \tau)}
 {1 + \mu(\tau) z(\tau)}\ddelta\tau\bigr]$.
 \end{theorem}
 \begin{proof}
+\leanok
 Direct computation, then reduction of order via Theorem 3.13.
 \end{proof}
 
@@ -328,10 +334,12 @@ Direct computation, then reduction of order via Theorem 3.13.
 \label{lem:3_52}
 \lean{BPCh3.Cond331, BPCh3.pospisil_lemma}
 \uses{def:angleSq}
+\leanok
 Under (3.31) $2p + \mu(p^2 - q^2) = 0$: $[1 + \mu(p+q)][1 + \mu(p-q)] = 1$, $p \pm q \in \Reg$,
 $(p \pm q)^{\langle 2 \rangle} = q^2 - p^2$, $(p - q)\cplus(p + q) = 0$, $\cminus(p - q) = p + q$.
 \end{lemma}
 \begin{proof}
+\leanok
 Expand.
 \end{proof}
 
@@ -348,6 +356,7 @@ $\mathrm{c}_{pq} = (e_{p+iq} + e_{p-iq})/2$, $\mathrm{s}_{pq} = (e_{p+iq} - e_{p
 \lean{BPCh3.pospisil_solutions, BPCh3.hasDeltaDerivAt_chΔ, BPCh3.chΔ_sq_sub_shΔ_sq,
   BPCh3.pospisil_ivp}
 \uses{lem:3_52, def:ch_sh, def:sigma_eq}
+\leanok
 $e_{p \mp q}$ solve $x^{\ddelta\ddelta} = (p^\ddelta - p^2 + q^2)x^\sigma$ with Wronskian $2q$;
 $\mathrm{ch}_{pq}^\ddelta = p\,\mathrm{ch}_{pq} + q\,\mathrm{sh}_{pq}$,
 $\mathrm{sh}_{pq}^\ddelta = q\,\mathrm{ch}_{pq} + p\,\mathrm{sh}_{pq}$,
@@ -355,6 +364,7 @@ $\mathrm{ch}_{pq}^2 - \mathrm{sh}_{pq}^2 = 1$; and the IVP is solved by
 $x_0\mathrm{ch}_{pq} + \frac{x_0' - p(t_0)x_0}{q}\mathrm{sh}_{pq}$.
 \end{theorem}
 \begin{proof}
+\leanok
 Lemma 3.52 and Theorem 2.36.
 \end{proof}
 
@@ -362,10 +372,12 @@ Lemma 3.52 and Theorem 2.36.
 \label{thm:3_58}
 \lean{BPCh3.fundamental_deltaExp_circleMinus}
 \uses{def:angleSq, def:sigma_eq}
+\leanok
 If $a$ and $\cminus a$ are different and have the same derivative, $e_a$ and $e_{\cminus a}$ solve
 $x^{\ddelta\ddelta} = (a^\ddelta + a^{\langle 2 \rangle})x^\sigma$.
 \end{theorem}
 \begin{proof}
+\leanok
 $(\cminus a)^{\langle 2 \rangle} = a^{\langle 2 \rangle}$.
 \end{proof}
 
@@ -373,11 +385,13 @@ $(\cminus a)^{\langle 2 \rangle} = a^{\langle 2 \rangle}$.
 \label{lem:3_61}
 \lean{BPCh3.hasDeltaDerivAt_cΔ, BPCh3.cΔ_sq_add_sΔ_sq}
 \uses{def:ch_sh}
+\leanok
 Under (3.34) $2p + \mu(p^2 + q^2) = 0$: $\mathrm{c}_{pq}^\ddelta = p\,\mathrm{c}_{pq} -
 q\,\mathrm{s}_{pq}$, $\mathrm{s}_{pq}^\ddelta = q\,\mathrm{c}_{pq} + p\,\mathrm{s}_{pq}$,
 $\mathrm{c}_{pq}^2 + \mathrm{s}_{pq}^2 = 1$.
 \end{lemma}
 \begin{proof}
+\leanok
 As for Lemma 3.55 with $q$ replaced by $iq$ (Exercise 3.62).
 \end{proof}
 
@@ -385,12 +399,14 @@ As for Lemma 3.55 with $q$ replaced by $iq$ (Exercise 3.62).
 \label{thm:euler_cauchy}
 \lean{BPCh3.eulerCauchy_fundamental, BPCh3.eulerCauchy_double_root}
 \uses{def:wronskian, thm:3_7, thm:abel}
+\leanok
 On $\T \subseteq (0, \infty)$, $e_{\lambda_1/t}, e_{\lambda_2/t}$ form a fundamental system of
 $t\sigma(t) y^{\ddelta\ddelta} + a t y^\ddelta + b y = 0$ for distinct roots of
 $\lambda^2 + (a - 1)\lambda + b = 0$; for a double root $\alpha$, $e_{\alpha/t}$ and
 $e_{\alpha/t}\int_{t_0}^t \frac{\ddelta\tau}{\tau + \alpha\mu(\tau)}$.
 \end{theorem}
 \begin{proof}
+\leanok
 $t y^\ddelta = \lambda y$ for $y = e_{\lambda/t}$; reduction of order for the double root.
 \end{proof}
 

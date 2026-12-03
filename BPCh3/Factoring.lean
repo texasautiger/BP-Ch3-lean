@@ -15,7 +15,8 @@ import BPCh3.ReductionOfOrder
 ## Main statements
 
 * `BPCh3.factored_form` (Theorem 3.43 (i)), `BPCh3.factored_form_const` (Theorem 3.43 (ii)).
-* `BPCh3.general_solution_angleSq` (Theorem 3.45).
+* `BPCh3.general_solution_angleSq` (Theorem 3.45) is in `BPCh3.NonconstantCoeff`, since its proof
+  uses Theorems 3.49 and 3.50.
 -/
 
 open Set Filter Topology
@@ -40,7 +41,10 @@ theorem factored_form {p p' q y : ℝ → ℂ} (hp : ∀ t ∈ T.kappa, T.HasDel
     T.deltaDeriv (fun s ↦ T.deltaDeriv y s - p s * y s) t -
         q t * (T.deltaDeriv y t - p t * y t) =
       L2 T (fun s ↦ -(p (T.σ s) + q s)) (fun s ↦ p s * q s - p' s) y t := by
-  sorry
+  have h := (hy.2 t ht).hasDeltaDerivAt.sub
+    ((hp t ht.1).mul (hy.1 t ht.1).hasDeltaDerivAt ht.1.1)
+  rw [h.deltaDeriv_eq ht.1, L2]
+  ring
 
 /-- **Theorem 3.43 (ii).** If `p` is constant, `a = p + q` and `b = pq`, then (3.26) has the
 factored form (3.21). -/
@@ -49,20 +53,8 @@ theorem factored_form_const {p : ℂ} {q y : ℝ → ℂ} (hy : IsTwiceDeltaDiff
     T.deltaDeriv (fun s ↦ T.deltaDeriv y s - p * y s) t -
         q t * (T.deltaDeriv y t - p * y t) =
       L2 T (fun s ↦ -(p + q s)) (fun s ↦ p * q s) y t := by
-  sorry
-
-/-- **Theorem 3.45.** Let `q` be a regressive constant and `t₀ ∈ T`. The general solution of
-(3.27) `x^ΔΔ - q^⟨2⟩(t) x^σ = 0` is
-`x(t) = α e_q(t, t₀) + β e_q(t, t₀) ∫_{t₀}^t e_q²(t₀, τ) / (1 + qμ(τ)) Δτ`. -/
-theorem general_solution_angleSq {q : ℂ} (hq : T.IsRegressive (fun _ ↦ q)) {t₀ : ℝ}
-    (ht₀ : t₀ ∈ T) :
-    let x₁ : ℝ → ℂ := fun t ↦ T.deltaExp (fun _ ↦ q) t t₀
-    let x₂ : ℝ → ℂ := fun t ↦ T.deltaExp (fun _ ↦ q) t t₀ *
-      T.deltaIntegral (fun τ ↦ T.deltaExp (fun _ ↦ q) t₀ τ ^ 2 / (1 + q * (T.μ τ : ℂ))) t₀ t
-    (∀ a b : ℂ, IsSolutionSigma T 0 (fun t ↦ -angleSq T (fun _ ↦ q) t)
-        (fun t ↦ a * x₁ t + b * x₂ t)) ∧
-      ∀ x, IsSolutionSigma T 0 (fun t ↦ -angleSq T (fun _ ↦ q) t) x →
-        ∃ a b : ℂ, ∀ t ∈ T.kappa, x t = a * x₁ t + b * x₂ t := by
-  sorry
+  have h := (hy.2 t ht).hasDeltaDerivAt.sub ((hy.1 t ht.1).hasDeltaDerivAt.const_mul p)
+  rw [h.deltaDeriv_eq ht.1, L2]
+  ring
 
 end BPCh3
