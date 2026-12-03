@@ -41,4 +41,7 @@ The blueprint and API docs are published to GitHub Pages once the repository is 
 - Blueprint: https://texasautiger.github.io/BP-Ch3-lean/blueprint/
 - API docs: https://texasautiger.github.io/BP-Ch3-lean/docs/
 
+Deviations from the printed text and reconstructed formulas are recorded in
+[`FORMALIZATION_NOTES.md`](FORMALIZATION_NOTES.md).
+
 Lean code: Apache-2.0. Blueprint prose: CC-BY-4.0.
