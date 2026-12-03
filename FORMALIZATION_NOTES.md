@@ -29,8 +29,11 @@ Each entry names the Lean declaration that carries the decision. These notes wil
 3. **Theorem 3.112 hypotheses.** Parts (vi)–(viii) divide by `α² - β²`, so the hypothesis
    `α ≠ β` is strengthened to `α² ≠ β²` (`BPCh3.conv_sinΔ_sinΔ`, `BPCh3.conv_cosΔ_cosΔ`,
    `BPCh3.conv_sinΔ_cosΔ`). Parts (ix)–(x) are wrong as printed off `T = ℝ`: see item 9.
-   Parts (xi)–(xii) (convolutions of `sin_α`, `cos_α` with `h_k`) are not yet
-   stated: they need the printed page.
+   Parts (xi)–(xii) were transcribed from the printed page (p. 132, supplied by John
+   2026-12-03); they hold as printed (`BPCh3.conv_sinΔ_taylorMono`,
+   `BPCh3.conv_cosΔ_taylorMono`). The two parity cases share one sum, since the book's upper
+   limits are `k/2` and `(k+1)/2 - 1` in natural-number division (`BPCh3.sinTaylorRHS`,
+   `BPCh3.cosTaylorRHS`).
 
 4. **Initial point in `T^κ` for the IVP formulas (agreed 2026-12-03).** Theorems 3.24, 3.32
    and 3.34 state `t₀ ∈ T`, but the initial condition `y^Δ(t₀) = y₀'` only makes sense where

@@ -17,7 +17,7 @@ import BPCh3.Laplace.Basic
 
 * `BPCh3.hasLaplace_conv` (Theorem 3.106, Exercise 3.107) and `BPCh3.conv_comm`
   (Corollary 3.110), for the exponential-type kernels `e_α, cosh_α, sinh_α, cos_α, sin_α`.
-* `BPCh3.conv_deltaExp_deltaExp`, …, `BPCh3.conv_cosΔ_self` (Theorem 3.112 (i)–(x),
+* `BPCh3.conv_deltaExp_deltaExp`, …, `BPCh3.conv_cosΔ_taylorMono` (Theorem 3.112 (i)–(xii),
   Exercise 3.113).
 
 ## Implementation notes
@@ -28,8 +28,8 @@ Every exponential-type kernel is `c₁ e_{λ₁}(t, s) + c₂ e_{λ₂}(t, s)`, 
 The cases of Theorem 3.106 and Corollary 3.110 with `f = h_k` need Theorem 1.117
 (differentiation under the integral), which is not available, and are not covered.
 Theorem 3.112 (ix)–(x) are stated in a corrected form (see `FORMALIZATION_NOTES.md`).
-Parts (xi) and (xii) (convolutions of `sin_α`, `cos_α` with `h_k`) are not yet stated: their
-printed formulas did not survive in the text extract of the book.
+Parts (xi) and (xii) were transcribed from the printed page (p. 132) and follow from (iii)
+for `e_{±iα} * h_k` by induction on `k`.
 -/
 
 open Set Filter Topology
@@ -834,5 +834,141 @@ theorem conv_cosΔ_self (hT : IsT0 T) {α : ℝ} (h0 : α ≠ 0) {t : ℝ} (ht :
   have hI := Complex.I_ne_zero
   field_simp
   ring_nf
+
+/-! ### Theorem 3.112 (xi)–(xii) -/
+
+/-- The right-hand side of Theorem 3.112 (xi). For odd `k` the book's upper summation limit
+`(k - 1)/2` equals `k / 2` (natural division), so one sum covers both cases. -/
+noncomputable def sinTaylorRHS (T : TimeScale) (α : ℝ) (k : ℕ) (t : ℝ) : ℂ :=
+  (-1) ^ ((k + 1) * (k + 2) / 2) / (α : ℂ) ^ (k + 1) *
+      (if Even k then cosΔ T (fun _ ↦ (α : ℂ)) t 0 else sinΔ T (fun _ ↦ (α : ℂ)) t 0) +
+    ∑ j ∈ Finset.range (k / 2 + 1), (-1) ^ j * taylorMono T (k - 2 * j) t 0 / (α : ℂ) ^ (2 * j + 1)
+
+/-- The right-hand side of Theorem 3.112 (xii) (the upper limits `(k - 2)/2`, `(k - 1)/2` are
+`(k + 1)/2 - 1`). -/
+noncomputable def cosTaylorRHS (T : TimeScale) (α : ℝ) (k : ℕ) (t : ℝ) : ℂ :=
+  (-1) ^ (k * (k + 1) / 2) / (α : ℂ) ^ (k + 1) *
+      (if Even k then sinΔ T (fun _ ↦ (α : ℂ)) t 0 else cosΔ T (fun _ ↦ (α : ℂ)) t 0) +
+    ∑ j ∈ Finset.range ((k + 1) / 2),
+      (-1) ^ j * taylorMono T (k - 2 * j - 1) t 0 / (α : ℂ) ^ (2 * j + 2)
+
+theorem neg_one_pow_tri_succ (k : ℕ) :
+    (-1 : ℂ) ^ ((k + 1 + 1) * (k + 1 + 2) / 2) = -(-1) ^ (k * (k + 1) / 2) := by
+  obtain ⟨m, hm⟩ := Nat.even_mul_succ_self k
+  have h2 : (k + 1 + 1) * (k + 1 + 2) = k * (k + 1) + 4 * k + 6 := by ring
+  have h3 : (k + 1 + 1) * (k + 1 + 2) / 2 = k * (k + 1) / 2 + (2 * k + 3) := by
+    rw [h2]
+    omega
+  rw [h3, pow_add, Odd.neg_one_pow (n := 2 * k + 3) ⟨k + 1, by ring⟩]
+  ring
+
+theorem sinTaylorRHS_succ {α : ℝ} (k : ℕ) (t : ℝ) :
+    sinTaylorRHS T α (k + 1) t = (taylorMono T (k + 1) t 0 - cosTaylorRHS T α k t) / α := by
+  simp only [sinTaylorRHS, cosTaylorRHS]
+  rw [neg_one_pow_tri_succ, show (k + 1) / 2 + 1 = (k + 1) / 2 + 1 from rfl,
+    Finset.sum_range_succ']
+  have hs : ∑ j ∈ Finset.range ((k + 1) / 2), (-1 : ℂ) ^ (j + 1) *
+      taylorMono T (k + 1 - 2 * (j + 1)) t 0 / (α : ℂ) ^ (2 * (j + 1) + 1) =
+      -(∑ j ∈ Finset.range ((k + 1) / 2),
+        (-1) ^ j * taylorMono T (k - 2 * j - 1) t 0 / (α : ℂ) ^ (2 * j + 2)) / α := by
+    rw [neg_div, Finset.sum_div, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [show k + 1 - 2 * (j + 1) = k - 2 * j - 1 by omega]
+    ring
+  rw [hs]
+  by_cases he : Even k
+  · simp only [he, Nat.even_add_one, not_true_eq_false, ite_false, ite_true, mul_zero,
+      Nat.sub_zero, pow_zero, pow_one, one_mul, zero_add]
+    ring
+  · simp only [he, Nat.even_add_one, not_false_eq_true, ite_false, ite_true, mul_zero,
+      Nat.sub_zero, pow_zero, pow_one, one_mul, zero_add]
+    ring
+
+theorem cosTaylorRHS_succ {α : ℝ} (k : ℕ) (t : ℝ) :
+    cosTaylorRHS T α (k + 1) t = sinTaylorRHS T α k t / α := by
+  simp only [cosTaylorRHS, sinTaylorRHS]
+  rw [show (k + 1 + 1) / 2 = k / 2 + 1 by omega, add_div, Finset.sum_div]
+  congr 1
+  · by_cases he : Even k
+    · simp only [he, Nat.even_add_one, not_true_eq_false, ite_false, ite_true]
+      ring
+    · simp only [he, Nat.even_add_one, not_false_eq_true, ite_false, ite_true]
+      ring
+  · refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [show k + 1 - 2 * j - 1 = k - 2 * j by omega]
+    ring
+
+/-- `sin_α * h_k` and `cos_α * h_k` through Theorem 3.112 (iii) for `e_{±iα} * h_k`. -/
+theorem taylorConvRHS_I (hα0 : (α : ℝ) ≠ 0) (k : ℕ) (t : ℝ) :
+    1 / (2 * Complex.I) * (taylorConvRHS T (Complex.I * α) k t -
+        taylorConvRHS T (-Complex.I * α) k t) = sinTaylorRHS T α k t ∧
+      1 / 2 * (taylorConvRHS T (Complex.I * α) k t + taylorConvRHS T (-Complex.I * α) k t) =
+        cosTaylorRHS T α k t := by
+  have ha : (α : ℂ) ≠ 0 := by exact_mod_cast hα0
+  have hI := Complex.I_ne_zero
+  have h₁ : Complex.I * (α : ℂ) ≠ 0 := mul_ne_zero hI ha
+  have h₂ : -Complex.I * (α : ℂ) ≠ 0 := mul_ne_zero (neg_ne_zero.mpr hI) ha
+  induction k with
+  | zero =>
+    have h1 : taylorMono T 0 t 0 = 1 := rfl
+    simp only [taylorConvRHS_zero, sinTaylorRHS, cosTaylorRHS, sinΔ, cosΔ]
+    simp [h1]
+    constructor
+    · field_simp
+      ring_nf
+      have := Complex.I_sq
+      grind
+    · field_simp
+      ring_nf
+  | succ k ih =>
+    rw [taylorConvRHS_succ h₁, taylorConvRHS_succ h₂, sinTaylorRHS_succ, cosTaylorRHS_succ,
+      ← ih.1, ← ih.2]
+    constructor
+    · field_simp
+      ring_nf
+      have := Complex.I_sq
+      grind
+    · field_simp
+      ring_nf
+
+/-- **Theorem 3.112 (xi).** For real `α ≠ 0` and `k ≥ 0`,
+`(sin_α * h_k)(t) = (-1)^{(k+1)(k+2)/2} α^{-(k+1)} cos_α(t, 0)
+  + ∑_{j=0}^{k/2} (-1)^j h_{k-2j}(t, 0)/α^{2j+1}` for even `k`,
+and the same with `sin_α` and upper limit `(k-1)/2` for odd `k`
+(`BPCh3.sinTaylorRHS`). -/
+theorem conv_sinΔ_taylorMono (hT : IsT0 T) {α : ℝ} (h0 : α ≠ 0) (k : ℕ) {t : ℝ} (ht : t ∈ T) :
+    conv T (Kernel.eval T (.sin α)) (fun s ↦ taylorMono T k s 0) t = sinTaylorRHS T α k t := by
+  obtain ⟨ha₁, ha₂⟩ := isRegressive_I_mul_real (T := T) α
+  have ha : (α : ℂ) ≠ 0 := by exact_mod_cast h0
+  have hE₁ : conv T (fun t s ↦ T.deltaExp (fun _ ↦ Complex.I * α) t s)
+      (fun s ↦ taylorMono T k s 0) t = taylorConvRHS T (Complex.I * α) k t :=
+    conv_deltaExp_taylorMono hT ha₁ (mul_ne_zero Complex.I_ne_zero ha) k ht
+  have hE₂ : conv T (fun t s ↦ T.deltaExp (fun _ ↦ -Complex.I * α) t s)
+      (fun s ↦ taylorMono T k s 0) t = taylorConvRHS T (-Complex.I * α) k t :=
+    conv_deltaExp_taylorMono hT ha₂ (mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) ha) k ht
+  rw [conv_comb_eq hT.zero_mem ha₁ ha₂ (c₁ := 1 / (2 * Complex.I)) (c₂ := -(1 / (2 * Complex.I)))
+    (fun t s ↦ by simp only [Kernel.eval, sinΔ]; ring) (isRdContinuous_taylorMono k hT.zero_mem)
+    ht, hE₁, hE₂, ← (taylorConvRHS_I h0 k t).1]
+  ring
+
+/-- **Theorem 3.112 (xii).** For real `α ≠ 0` and `k ≥ 0`,
+`(cos_α * h_k)(t) = (-1)^{k(k+1)/2} α^{-(k+1)} sin_α(t, 0)
+  + ∑_{j=0}^{(k-2)/2} (-1)^j h_{k-2j-1}(t, 0)/α^{2j+2}` for even `k`,
+and the same with `cos_α` and upper limit `(k-1)/2` for odd `k`
+(`BPCh3.cosTaylorRHS`). -/
+theorem conv_cosΔ_taylorMono (hT : IsT0 T) {α : ℝ} (h0 : α ≠ 0) (k : ℕ) {t : ℝ} (ht : t ∈ T) :
+    conv T (Kernel.eval T (.cos α)) (fun s ↦ taylorMono T k s 0) t = cosTaylorRHS T α k t := by
+  obtain ⟨ha₁, ha₂⟩ := isRegressive_I_mul_real (T := T) α
+  have ha : (α : ℂ) ≠ 0 := by exact_mod_cast h0
+  have hE₁ : conv T (fun t s ↦ T.deltaExp (fun _ ↦ Complex.I * α) t s)
+      (fun s ↦ taylorMono T k s 0) t = taylorConvRHS T (Complex.I * α) k t :=
+    conv_deltaExp_taylorMono hT ha₁ (mul_ne_zero Complex.I_ne_zero ha) k ht
+  have hE₂ : conv T (fun t s ↦ T.deltaExp (fun _ ↦ -Complex.I * α) t s)
+      (fun s ↦ taylorMono T k s 0) t = taylorConvRHS T (-Complex.I * α) k t :=
+    conv_deltaExp_taylorMono hT ha₂ (mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) ha) k ht
+  rw [conv_comb_eq hT.zero_mem ha₁ ha₂ (c₁ := 1 / 2) (c₂ := 1 / 2)
+    (fun t s ↦ by simp only [Kernel.eval, cosΔ]; ring) (isRdContinuous_taylorMono k hT.zero_mem)
+    ht, hE₁, hE₂, ← (taylorConvRHS_I h0 k t).2]
+  ring
 
 end BPCh3

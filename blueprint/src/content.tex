@@ -554,22 +554,24 @@ solves $y^\ddelta = \lambda y + g$, $y(0) = 0$; transform it. The other kernels 
 of two exponentials, and $e_\lambda * e_\nu = e_\nu * e_\lambda$ by Theorem 3.112 (i)--(ii).
 \end{proof}
 
-\begin{theorem}[Theorem 3.112 (i)--(x)]
+\begin{theorem}[Theorem 3.112]
 \label{thm:3_112}
 \lean{BPCh3.conv_deltaExp_deltaExp, BPCh3.conv_deltaExp_self, BPCh3.conv_deltaExp_taylorMono,
   BPCh3.conv_deltaExp_sinΔ, BPCh3.conv_deltaExp_cosΔ, BPCh3.conv_sinΔ_sinΔ,
-  BPCh3.conv_cosΔ_cosΔ, BPCh3.conv_sinΔ_cosΔ, BPCh3.conv_sinΔ_self, BPCh3.conv_cosΔ_self}
+  BPCh3.conv_cosΔ_cosΔ, BPCh3.conv_sinΔ_cosΔ, BPCh3.conv_sinΔ_self, BPCh3.conv_cosΔ_self,
+  BPCh3.conv_sinΔ_taylorMono, BPCh3.conv_cosΔ_taylorMono}
 \uses{def:conv, lem:taylor_deriv}
 \leanok
 Closed forms for convolutions of $e_\alpha$, $\sin_\alpha$, $\cos_\alpha$, $h_k$. Parts (ix) and
 (x) are corrected: $t\cos_\alpha(t, 0)/2$ is replaced by
 $\frac14\big(e_{i\alpha}(t, 0)\int_0^t \frac{\ddelta s}{1 + i\alpha\mu(s)} +
 e_{-i\alpha}(t, 0)\int_0^t \frac{\ddelta s}{1 - i\alpha\mu(s)}\big)$, which equals it on $\R$.
-Parts (xi), (xii) are to be added from the printed text.
+Parts (xi), (xii) give $\sin_\alpha * h_k$ and $\cos_\alpha * h_k$.
 \end{theorem}
 \begin{proof}
 \leanok
 Write each kernel as a combination of exponentials; (i) and (ii) follow from
 $e_\alpha(t, \sigma(s)) = e_\alpha(t, 0)e_{\cminus\alpha}(\sigma(s), 0)$ and Theorem 1.77; (iii) by
-differentiating $e_{\cminus\alpha}(t, 0)$ times the right-hand side.
+differentiating $e_{\cminus\alpha}(t, 0)$ times the right-hand side; (xi)--(xii) from (iii) for
+$e_{\pm i\alpha} * h_k$ by induction on $k$.
 \end{proof}
