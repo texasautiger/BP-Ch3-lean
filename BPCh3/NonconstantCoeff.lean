@@ -99,7 +99,6 @@ theorem isSolutionSigma_deltaExp_of_riccati {p q z z' : ℝ → ℂ} (hz : T.IsR
     linear_combination hric t ht.1
   have h1 := one_add_mu_mul_ne_zero hz ht.1.1
   have h1' := one_add_mul_mu_ne_zero hz ht.1.1
-  beta_reduce
   rw [deltaExp_sigma' hz ht.1.1 ht₀, hq, hzσ, angleSq]
   field_simp
   ring
@@ -157,7 +156,7 @@ theorem riccati_second {p q z z' : ℝ → ℂ} (hp : T.IsRegressive p) (hz : T.
     (x'' := fun t ↦ z' t * x₂ t + z (T.σ t) * (z t * x₂ t + E t * u t) +
       (z t * E t * u t + E (T.σ t) * (-w t * u (T.σ t))))
     (fun t ht ↦ hx t ht.1) (fun t ht ↦ ((hz' t ht.1).mul (hx t ht.1.1) ht.1.1).add
-      (hg t ht.1.1)) fun t ht ↦ ?_, by simp [hx₂, hJdef, T.deltaIntegral_self], hx⟩
+      (hg t ht.1.1)) fun t ht ↦ ?_, by simp [hx₂, hJdef], hx⟩
   have htT := ht.1.1
   have hzσ : z (T.σ t) = z t + (T.μ t : ℂ) * z' t := by
     have := (hz' t ht.1).apply_sigma htT
@@ -171,7 +170,6 @@ theorem riccati_second {p q z z' : ℝ → ℂ} (hp : T.IsRegressive p) (hz : T.
   have h1' := one_add_mul_mu_ne_zero hz htT
   have h2 := one_add_mu_mul_ne_zero hp htT
   have h2' := one_add_mul_mu_ne_zero hp htT
-  beta_reduce
   rw [hq, hxσ, hEσ t htT, huσ t htT, hzσ, angleSq]
   simp only [hwdef, circlePlus, Complex.real_smul]
   field_simp
@@ -198,7 +196,7 @@ theorem ivp_solution_of_riccati {p q z z' : ℝ → ℂ} (hreg : IsRegressiveSig
     simp only [x]
     ring
   refine ⟨(h₁.linear_comb h₂ x₀ c).congr hx, ?_, ?_⟩
-  · simp [x, T.deltaIntegral_self]
+  · simp [x]
   · have h := (((T.hasDeltaDerivAt_deltaExp hz ht₀.1 ht₀.1).const_mul x₀).add
       ((hd₂ t₀ ht₀.1).const_mul c)).congr ht₀.1 hx
     rw [h.deltaDeriv_eq ht₀]
