@@ -1,0 +1,77 @@
+/-
+Axiom audit for BPCh3. Run via: lake env lean scripts/audit_axioms.lean
+Every line must report only [propext, Classical.choice, Quot.sound].
+-/
+import BPCh3
+
+#print axioms BPCh3.annihilator_comm
+#print axioms BPCh3.annihilate_deltaExp
+#print axioms BPCh3.annihilate_sinΔ_cosΔ
+#print axioms BPCh3.eulerCauchy_fundamental
+#print axioms BPCh3.eulerCauchy_double_root
+#print axioms BPCh3.factored_form
+#print axioms BPCh3.factored_form_const
+#print axioms BPCh3.general_solution_angleSq
+#print axioms BPCh3.isRegressiveEq_const_iff
+#print axioms BPCh3.fundamental_deltaExp
+#print axioms BPCh3.hasDeltaDerivAt_coshΔ
+#print axioms BPCh3.coshΔ_sq_sub_sinhΔ_sq
+#print axioms BPCh3.isSolution_coshΔ
+#print axioms BPCh3.fundamental_coshΔ_sinhΔ
+#print axioms BPCh3.fundamental_coshΔ_mul_deltaExp
+#print axioms BPCh3.hasDeltaDerivAt_cosΔ
+#print axioms BPCh3.cosΔ_sq_add_sinΔ_sq
+#print axioms BPCh3.fundamental_cosΔ_sinΔ
+#print axioms BPCh3.fundamental_cosΔ_mul_deltaExp
+#print axioms BPCh3.pospisil_lemma
+#print axioms BPCh3.pospisil_solutions
+#print axioms BPCh3.hasDeltaDerivAt_chΔ
+#print axioms BPCh3.chΔ_sq_sub_shΔ_sq
+#print axioms BPCh3.pospisil_ivp
+#print axioms BPCh3.fundamental_deltaExp_circleMinus
+#print axioms BPCh3.hasDeltaDerivAt_cΔ
+#print axioms BPCh3.cΔ_sq_add_sΔ_sq
+#print axioms BPCh3.HasLaplace.linear
+#print axioms BPCh3.deltaExp_circleMinus_sigma
+#print axioms BPCh3.hasLaplace_one
+#print axioms BPCh3.HasLaplace.deltaDeriv
+#print axioms BPCh3.HasLaplace.deltaDeriv_two
+#print axioms BPCh3.HasLaplace.deltaIntegral
+#print axioms BPCh3.hasLaplace_taylorMono
+#print axioms BPCh3.hasLaplace_deltaExp
+#print axioms BPCh3.shifting
+#print axioms BPCh3.hasLaplace_conv
+#print axioms BPCh3.conv_comm
+#print axioms BPCh3.conv_deltaExp_deltaExp
+#print axioms BPCh3.conv_deltaExp_self
+#print axioms BPCh3.conv_deltaExp_taylorMono
+#print axioms BPCh3.conv_deltaExp_sinΔ
+#print axioms BPCh3.conv_deltaExp_cosΔ
+#print axioms BPCh3.conv_sinΔ_sinΔ
+#print axioms BPCh3.conv_cosΔ_cosΔ
+#print axioms BPCh3.conv_sinΔ_cosΔ
+#print axioms BPCh3.conv_sinΔ_self
+#print axioms BPCh3.conv_cosΔ_self
+#print axioms BPCh3.isSolutionSigma_deltaExp_of_riccati
+#print axioms BPCh3.ivp_solution_of_riccati
+#print axioms BPCh3.fundamental_reductionOfOrder
+#print axioms BPCh3.reals_reductionOfOrder
+#print axioms BPCh3.integers_reductionOfOrder
+#print axioms BPCh3.are
+#print axioms BPCh3.L2_linear_comb
+#print axioms BPCh3.IsSolution.linear_comb
+#print axioms BPCh3.IsSolution.add_homogeneous
+#print axioms BPCh3.IsSolution.eq_of_initial
+#print axioms BPCh3.hasDeltaDerivAt_taylorMono
+#print axioms BPCh3.variationOfParameters
+#print axioms BPCh3.wronskian_eq_div_mu
+#print axioms BPCh3.IsFundamentalSystem.general_solution
+#print axioms BPCh3.IsFundamentalSystem.ivp_solution
+#print axioms BPCh3.wronskian_eq_sigma
+#print axioms BPCh3.hasDeltaDerivAt_wronskian
+#print axioms BPCh3.hasDeltaDerivAt_wronskian_of_isSolution
+#print axioms BPCh3.abel
+#print axioms BPCh3.isSolutionSigma_iff
+#print axioms BPCh3.isSolution_iff_isSolutionSigma
+#print axioms BPCh3.abel_sigma
+#print axioms BPCh3.wronskian_const

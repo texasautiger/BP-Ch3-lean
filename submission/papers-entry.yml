@@ -1,0 +1,35 @@
+# Draft entry for timescales-lean/TimeScales `papers.yml`. NOT READY: proofs are in progress.
+  - id: AFTS-2026-XXX            # TODO: confirm the next free id with the maintainers
+    title: "Dynamic Equations on Time Scales, Chapter 3: Second Order Linear Equations"
+    authors:
+      - "Martin Bohner"
+      - "Allan Peterson"
+    venue: "Dynamic Equations on Time Scales: An Introduction with Applications, Birkhäuser, Chapter 3"
+    year: 2001
+    status: in-progress
+    paper_url: "TBD"                # publisher page for the book
+    repo_url: "https://github.com/texasautiger/BP-Ch3-lean"
+    commit: "TBD"
+    blueprint_url: "https://texasautiger.github.io/BP-Ch3-lean/blueprint/"
+    docs_url: "https://texasautiger.github.io/BP-Ch3-lean/docs/"
+    doi: "TBD"
+    code_license: "Apache-2.0"
+    text_license: "CC-BY-4.0"
+    lean_version: "v4.36.0"
+    timescales_version: "0.1.0"
+    summary: >
+      Lean 4 formalization of Chapter 3 of Bohner and Peterson: Wronskians and Abel's theorem,
+      constant coefficient equations and the time scale hyperbolic and trigonometric functions,
+      reduction of order, factoring, Pospíšil's functions, Euler–Cauchy equations, variation of
+      parameters, annihilators, and the Laplace transform with the shifting and convolution
+      theorems.
+    notes: >
+      TBD (formalization notes will be collected here).
+    bibtex: |
+      @book{bohner2001dynamic,
+        author    = {Bohner, Martin and Peterson, Allan},
+        title     = {Dynamic Equations on Time Scales: An Introduction with Applications},
+        publisher = {Birkh{\"a}user},
+        address   = {Boston},
+        year      = {2001}
+      }
