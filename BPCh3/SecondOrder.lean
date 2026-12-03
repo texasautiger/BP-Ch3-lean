@@ -69,24 +69,91 @@ structure IsRegressiveEq (p q f : ℝ → ℂ) : Prop where
 
 variable {T}
 
+/-- Points of `T^κ` have a `T`-neighbourhood inside `T^κ` (`T ∖ T^κ` is at most a left-scattered
+maximum). -/
+theorem eventually_mem_kappa {t : ℝ} (ht : t ∈ T.kappa) :
+    ∀ᶠ s in 𝓝[(T : Set ℝ)] t, s ∈ T.kappa := by
+  by_cases hm : ∃ m ∈ T, m ∉ T.kappa
+  · obtain ⟨m, hmT, hmk⟩ := hm
+    have hne : t ≠ m := fun h ↦ hmk (h ▸ ht)
+    have hmax : ∀ s ∈ T, s ∉ T.kappa → s = m := by
+      intro s hs hsk
+      have h1 : IsGreatest (T : Set ℝ) s := by
+        by_contra h
+        exact hsk ⟨hs, fun h' ↦ h h'.1⟩
+      have h2 : IsGreatest (T : Set ℝ) m := by
+        by_contra h
+        exact hmk ⟨hmT, fun h' ↦ h h'.1⟩
+      exact le_antisymm (h2.2 h1.1) (h1.2 h2.1)
+    filter_upwards [self_mem_nhdsWithin,
+      (eventually_ne_nhds hne).filter_mono nhdsWithin_le_nhds] with s hs hsm
+    by_contra hk
+    exact hsm (hmax s hs hk)
+  · push_neg at hm
+    filter_upwards [self_mem_nhdsWithin] with s hs using hm s hs
+
+/-- A `Δ`-derivative at `t ∈ T^{κ²}` only depends on values on `T^κ`. -/
+theorem _root_.TimeScale.HasDeltaDerivAt.congr_kappa {f g : ℝ → ℂ} {f' : ℂ} {t : ℝ}
+    (h : T.HasDeltaDerivAt f f' t) (ht : t ∈ kappa2 T) (heq : ∀ s ∈ T.kappa, f s = g s) :
+    T.HasDeltaDerivAt g f' t :=
+  h.congr_of_eventuallyEq
+    (by filter_upwards [eventually_mem_kappa ht.1] with s hs using heq s hs) (heq _ ht.2)
+
+theorem kappa2_subset_kappa : kappa2 T ⊆ T.kappa := fun _ ht ↦ ht.1
+
+/-- `(a y₁ + b y₂)^Δ = a y₁^Δ + b y₂^Δ` on `T^κ`. -/
+theorem deltaDeriv_linear_comb {y₁ y₂ : ℝ → ℂ} (hy₁ : IsTwiceDeltaDiff T y₁)
+    (hy₂ : IsTwiceDeltaDiff T y₂) (a b : ℂ) {s : ℝ} (hs : s ∈ T.kappa) :
+    T.deltaDeriv (fun u ↦ a * y₁ u + b * y₂ u) s =
+      a * T.deltaDeriv y₁ s + b * T.deltaDeriv y₂ s :=
+  ((((hy₁.1 s hs).hasDeltaDerivAt).const_mul a).add
+    (((hy₂.1 s hs).hasDeltaDerivAt).const_mul b)).deltaDeriv_eq hs
+
+/-- `(a y₁ + b y₂)^ΔΔ = a y₁^ΔΔ + b y₂^ΔΔ` on `T^{κ²}`. -/
+theorem hasDeltaDerivAt_deltaDeriv_linear_comb {y₁ y₂ : ℝ → ℂ} (hy₁ : IsTwiceDeltaDiff T y₁)
+    (hy₂ : IsTwiceDeltaDiff T y₂) (a b : ℂ) {t : ℝ} (ht : t ∈ kappa2 T) :
+    T.HasDeltaDerivAt (T.deltaDeriv (fun u ↦ a * y₁ u + b * y₂ u))
+      (a * T.deltaDeriv (T.deltaDeriv y₁) t + b * T.deltaDeriv (T.deltaDeriv y₂) t) t :=
+  ((((hy₁.2 t ht).hasDeltaDerivAt).const_mul a).add
+    (((hy₂.2 t ht).hasDeltaDerivAt).const_mul b)).congr_kappa ht
+    (fun s hs ↦ (deltaDeriv_linear_comb hy₁ hy₂ a b hs).symm)
+
+theorem IsTwiceDeltaDiff.linear_comb {y₁ y₂ : ℝ → ℂ} (hy₁ : IsTwiceDeltaDiff T y₁)
+    (hy₂ : IsTwiceDeltaDiff T y₂) (a b : ℂ) :
+    IsTwiceDeltaDiff T (fun u ↦ a * y₁ u + b * y₂ u) :=
+  ⟨fun s hs ↦ ((((hy₁.1 s hs).hasDeltaDerivAt).const_mul a).add
+      (((hy₂.1 s hs).hasDeltaDerivAt).const_mul b)).deltaDifferentiableAt,
+    fun _ ht ↦ (hasDeltaDerivAt_deltaDeriv_linear_comb hy₁ hy₂ a b ht).deltaDifferentiableAt⟩
+
 /-- **Theorem 3.1** (linearity of `L₂`). -/
 theorem L2_linear_comb {p q y₁ y₂ : ℝ → ℂ} (hy₁ : IsTwiceDeltaDiff T y₁)
     (hy₂ : IsTwiceDeltaDiff T y₂) (a b : ℂ) {t : ℝ} (ht : t ∈ kappa2 T) :
     L2 T p q (fun s ↦ a * y₁ s + b * y₂ s) t = a * L2 T p q y₁ t + b * L2 T p q y₂ t := by
-  sorry
+  unfold L2
+  rw [(hasDeltaDerivAt_deltaDeriv_linear_comb hy₁ hy₂ a b ht).deltaDeriv_eq ht.1,
+    deltaDeriv_linear_comb hy₁ hy₂ a b ht.1]
+  ring
 
 /-- **Theorem 3.1** (superposition): linear combinations of solutions of `L₂ y = 0` are
 solutions. -/
 theorem IsSolution.linear_comb {p q y₁ y₂ : ℝ → ℂ} (hy₁ : IsSolution T p q 0 y₁)
     (hy₂ : IsSolution T p q 0 y₂) (a b : ℂ) :
     IsSolution T p q 0 (fun s ↦ a * y₁ s + b * y₂ s) := by
-  sorry
+  refine ⟨hy₁.1.linear_comb hy₂.1 a b, fun t ht ↦ ?_⟩
+  rw [L2_linear_comb hy₁.1 hy₂.1 a b ht, hy₁.2 t ht, hy₂.2 t ht]
+  simp
 
 /-- **Exercise 3.2**: a solution of `L₂ y = 0` plus a solution of `L₂ y = f` solves
 `L₂ y = f`. -/
 theorem IsSolution.add_homogeneous {p q f u v : ℝ → ℂ} (hu : IsSolution T p q 0 u)
     (hv : IsSolution T p q f v) : IsSolution T p q f (fun s ↦ u s + v s) := by
-  sorry
+  have h := hu.1.linear_comb hv.1 1 1
+  simp only [one_mul] at h
+  refine ⟨h, fun t ht ↦ ?_⟩
+  have hL := L2_linear_comb (p := p) (q := q) hu.1 hv.1 1 1 ht
+  simp only [one_mul] at hL
+  rw [hL, hu.2 t ht, hv.2 t ht]
+  simp
 
 /-- **Theorem 3.4** (uniqueness part). Two solutions of a regressive equation `L₂ y = f` with
 the same initial data at `t₀ ∈ T^{κ²}` agree on `T^κ`. (The book takes `t₀ ∈ T^κ`; see the

@@ -59,7 +59,13 @@ variable {T}
 theorem wronskian_eq_div_mu {y₁ y₂ : ℝ → ℂ} {t : ℝ} (ht : t ∈ T)
     (h₁ : T.DeltaDifferentiableAt y₁ t) (h₂ : T.DeltaDifferentiableAt y₂ t) (hμ : T.μ t ≠ 0) :
     wronskian T y₁ y₂ t = (y₁ t * y₂ (T.σ t) - y₁ (T.σ t) * y₂ t) / (T.μ t : ℂ) := by
-  sorry
+  have e1 := h₁.hasDeltaDerivAt.apply_sigma ht
+  have e2 := h₂.hasDeltaDerivAt.apply_sigma ht
+  have hμ' : (T.μ t : ℂ) ≠ 0 := by exact_mod_cast hμ
+  rw [e1, e2, wronskian]
+  simp only [Complex.real_smul]
+  field_simp
+  ring
 
 /-- **Theorem 3.7.** If `y₁, y₂` form a fundamental system, every solution of `L₂ y = 0` is a
 linear combination of them on `T^κ`. -/
@@ -83,7 +89,9 @@ theorem wronskian_eq_sigma {y₁ y₂ : ℝ → ℂ} {t : ℝ} (ht : t ∈ T)
     (h₁ : T.DeltaDifferentiableAt y₁ t) (h₂ : T.DeltaDifferentiableAt y₂ t) :
     wronskian T y₁ y₂ t =
       y₁ (T.σ t) * T.deltaDeriv y₂ t - T.deltaDeriv y₁ t * y₂ (T.σ t) := by
-  sorry
+  rw [h₁.hasDeltaDerivAt.apply_sigma ht, h₂.hasDeltaDerivAt.apply_sigma ht, wronskian]
+  simp only [Complex.real_smul]
+  ring
 
 /-- **Lemma 3.9 (ii).** `W^Δ = y₁^σ y₂^ΔΔ - y₁^ΔΔ y₂^σ` on `T^{κ²}`. -/
 theorem hasDeltaDerivAt_wronskian {y₁ y₂ : ℝ → ℂ} (h₁ : IsTwiceDeltaDiff T y₁)
@@ -91,14 +99,35 @@ theorem hasDeltaDerivAt_wronskian {y₁ y₂ : ℝ → ℂ} (h₁ : IsTwiceDelta
     T.HasDeltaDerivAt (wronskian T y₁ y₂)
       (y₁ (T.σ t) * T.deltaDeriv (T.deltaDeriv y₂) t -
         T.deltaDeriv (T.deltaDeriv y₁) t * y₂ (T.σ t)) t := by
-  sorry
+  have htT : t ∈ T := ht.1.1
+  have d1 := (h₁.1 t ht.1).hasDeltaDerivAt
+  have d2 := (h₂.1 t ht.1).hasDeltaDerivAt
+  have dd1 := (h₁.2 t ht).hasDeltaDerivAt
+  have dd2 := (h₂.2 t ht).hasDeltaDerivAt
+  have hW := (d1.mul dd2 htT).sub (dd1.mul d2 htT)
+  have hdef : wronskian T y₁ y₂ =
+      fun s ↦ y₁ s * T.deltaDeriv y₂ s - T.deltaDeriv y₁ s * y₂ s := rfl
+  rw [hdef]
+  convert hW using 1
+  rw [dd1.apply_sigma htT, d2.apply_sigma htT]
+  simp only [Complex.real_smul]
+  ring
 
 /-- **Lemma 3.9 (iii).** If `y₁, y₂` solve `L₂ y = 0`, then `W^Δ = (-p + μ q) W` on `T^{κ²}`. -/
 theorem hasDeltaDerivAt_wronskian_of_isSolution {p q y₁ y₂ : ℝ → ℂ}
     (h₁ : IsSolution T p q 0 y₁) (h₂ : IsSolution T p q 0 y₂) {t : ℝ} (ht : t ∈ kappa2 T) :
     T.HasDeltaDerivAt (wronskian T y₁ y₂)
       ((-p t + (T.μ t : ℂ) * q t) * wronskian T y₁ y₂ t) t := by
-  sorry
+  have htT : t ∈ T := ht.1.1
+  have hL1 := h₁.2 t ht
+  have hL2 := h₂.2 t ht
+  simp only [L2, Pi.zero_apply] at hL1 hL2
+  convert hasDeltaDerivAt_wronskian h₁.1 h₂.1 ht using 1
+  rw [(h₁.1.1 t ht.1).hasDeltaDerivAt.apply_sigma htT,
+    (h₂.1.1 t ht.1).hasDeltaDerivAt.apply_sigma htT, wronskian]
+  simp only [Complex.real_smul]
+  linear_combination (y₂ t + (T.μ t : ℂ) * T.deltaDeriv y₂ t) * hL1 -
+    (y₁ t + (T.μ t : ℂ) * T.deltaDeriv y₁ t) * hL2
 
 /-- **Theorem 3.10 (Abel's Theorem).** For two solutions of a regressive equation
 `L₂ y = 0`, `W(t) = e_{-p+μq}(t, t₀) W(t₀)` (for `t, t₀ ∈ T^{κ²}`). -/
