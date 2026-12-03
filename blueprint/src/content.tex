@@ -416,12 +416,16 @@ $t y^\ddelta = \lambda y$ for $y = e_{\lambda/t}$; reduction of order for the do
 \label{thm:vop}
 \lean{BPCh3.variationOfParameters}
 \uses{thm:3_7, lem:3_9}
+\leanok
 $y(t) = \alpha_0 y_1(t) + \beta_0 y_2(t) + \int_{t_0}^t \frac{y_1(\sigma(\tau)) y_2(t) -
 y_2(\sigma(\tau)) y_1(t)}{W(\sigma(\tau))} g(\tau)\ddelta\tau$ solves $L_2 y = g$ with the given
 initial data.
 \end{theorem}
 \begin{proof}
-Differentiate under the integral (Theorem 1.117) twice.
+\leanok
+Write the integral as $y_2(t) A(t) - y_1(t) B(t)$ with $A, B$ antiderivatives of
+$y_i^\sigma g / W^\sigma$ and differentiate twice; the integrands are rd-continuous by Abel's
+theorem.
 \end{proof}
 
 \begin{definition}[Annihilators, Definition 3.77]
@@ -435,10 +439,12 @@ $f$ can be annihilated if $(a_n D^n + \dots + a_0 I) f = 0$ for constants not al
 \label{lem:annihilator}
 \lean{BPCh3.annihilator_comm, BPCh3.annihilate_deltaExp, BPCh3.annihilate_sinΔ_cosΔ}
 \uses{def:annihilator, lem:3_26}
+\leanok
 $(D - \alpha I)(D - \beta I) = (D - \beta I)(D - \alpha I)$; $D - aI$ annihilates $e_a$;
 $D^2 + a^2 I$ annihilates $\sin_a$, $\cos_a$.
 \end{lemma}
 \begin{proof}
+\leanok
 Linearity of $D$; Lemma 3.26.
 \end{proof}
 
@@ -455,10 +461,12 @@ $h_0 = 1$, $h_{k+1}(t, s) = \int_s^t h_k(\tau, s)\ddelta\tau$.
 \label{lem:taylor_deriv}
 \lean{BPCh3.hasDeltaDerivAt_taylorMono}
 \uses{def:taylor}
+\leanok
 $h_{k+1}^\ddelta(t, s) = h_k(t, s)$.
 \end{lemma}
 \begin{proof}
-Theorem 1.74.
+\leanok
+Theorem 1.74, since each $h_k(\cdot, s)$ is continuous on $\T$.
 \end{proof}
 
 \begin{definition}[Laplace transform, Definition 3.82]

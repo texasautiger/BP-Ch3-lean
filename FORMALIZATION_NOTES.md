@@ -49,6 +49,14 @@ Each entry names the Lean declaration that carries the decision. These notes wil
    match the book, but the proof does not use it: the hypotheses `λᵢ/t ∈ ℛ` are what is needed
    (`BPCh3.eulerCauchy_fundamental`).
 
+7. **Theorem 3.73, rd-continuity of the integrand.** The book differentiates
+   `∫_{t₀}^t (y₁^σ y₂(t) - y₂^σ y₁(t)) g / W^σ Δτ` without comment. In Lean the integrand must
+   be rd-continuous before the integral can be differentiated, and `1/W^σ` is not obviously so.
+   The proof replaces `W(σ(τ))` on `T^{κ²}` by its Abel form `e_{-p+μq}(σ(τ), b) W(b)`
+   (Theorem 3.10) and notes that values outside `T^{κ²}` do not affect rd-continuity
+   (`BPCh3.isRdContinuous_div_wronskian_sigma`). The theorem takes `t₀ ∈ T^κ`, as in the book
+   (`BPCh3.variationOfParameters`).
+
 ## Other formalization choices
 
 - **Theorem 3.45** is stated in `BPCh3/NonconstantCoeff.lean` (not with §3.4) because it is

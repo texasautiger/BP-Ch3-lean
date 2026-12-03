@@ -31,9 +31,18 @@ noncomputable def taylorMono : ℕ → ℝ → ℝ → ℂ
 
 variable {T}
 
+/-- `h_k(·, s)` is rd-continuous (indeed continuous on `T`). -/
+theorem isRdContinuous_taylorMono (k : ℕ) {s : ℝ} (hs : s ∈ T) :
+    T.IsRdContinuous (fun τ ↦ taylorMono T k τ s) := by
+  induction k with
+  | zero => exact isRdContinuous_const T 1
+  | succ k ih =>
+    exact IsRdContinuous.of_continuousOn fun t ht ↦
+      (T.hasDeltaDerivAt_deltaIntegral ih hs ht).continuousWithinAt ht
+
 /-- `h_{k+1}^Δ(t, s) = h_k(t, s)` on `T^κ` (Bohner & Peterson, (1.9) and Theorem 1.74). -/
 theorem hasDeltaDerivAt_taylorMono (k : ℕ) {s t : ℝ} (hs : s ∈ T) (ht : t ∈ T.kappa) :
-    T.HasDeltaDerivAt (fun u ↦ taylorMono T (k + 1) u s) (taylorMono T k t s) t := by
-  sorry
+    T.HasDeltaDerivAt (fun u ↦ taylorMono T (k + 1) u s) (taylorMono T k t s) t :=
+  T.hasDeltaDerivAt_deltaIntegral (isRdContinuous_taylorMono k hs) hs ht.1
 
 end BPCh3
