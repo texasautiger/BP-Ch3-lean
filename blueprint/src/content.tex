@@ -416,12 +416,16 @@ $t y^\ddelta = \lambda y$ for $y = e_{\lambda/t}$; reduction of order for the do
 \label{thm:vop}
 \lean{BPCh3.variationOfParameters}
 \uses{thm:3_7, lem:3_9}
+\leanok
 $y(t) = \alpha_0 y_1(t) + \beta_0 y_2(t) + \int_{t_0}^t \frac{y_1(\sigma(\tau)) y_2(t) -
 y_2(\sigma(\tau)) y_1(t)}{W(\sigma(\tau))} g(\tau)\ddelta\tau$ solves $L_2 y = g$ with the given
 initial data.
 \end{theorem}
 \begin{proof}
-Differentiate under the integral (Theorem 1.117) twice.
+\leanok
+Write the integral as $y_2(t) A(t) - y_1(t) B(t)$ with $A, B$ antiderivatives of
+$y_i^\sigma g / W^\sigma$ and differentiate twice; the integrands are rd-continuous by Abel's
+theorem.
 \end{proof}
 
 \begin{definition}[Annihilators, Definition 3.77]
@@ -435,10 +439,12 @@ $f$ can be annihilated if $(a_n D^n + \dots + a_0 I) f = 0$ for constants not al
 \label{lem:annihilator}
 \lean{BPCh3.annihilator_comm, BPCh3.annihilate_deltaExp, BPCh3.annihilate_sinΔ_cosΔ}
 \uses{def:annihilator, lem:3_26}
+\leanok
 $(D - \alpha I)(D - \beta I) = (D - \beta I)(D - \alpha I)$; $D - aI$ annihilates $e_a$;
 $D^2 + a^2 I$ annihilates $\sin_a$, $\cos_a$.
 \end{lemma}
 \begin{proof}
+\leanok
 Linearity of $D$; Lemma 3.26.
 \end{proof}
 
@@ -455,10 +461,12 @@ $h_0 = 1$, $h_{k+1}(t, s) = \int_s^t h_k(\tau, s)\ddelta\tau$.
 \label{lem:taylor_deriv}
 \lean{BPCh3.hasDeltaDerivAt_taylorMono}
 \uses{def:taylor}
+\leanok
 $h_{k+1}^\ddelta(t, s) = h_k(t, s)$.
 \end{lemma}
 \begin{proof}
-Theorem 1.74.
+\leanok
+Theorem 1.74, since each $h_k(\cdot, s)$ is continuous on $\T$.
 \end{proof}
 
 \begin{definition}[Laplace transform, Definition 3.82]
@@ -472,10 +480,12 @@ $\Lap\{x\}(z) = \int_0^\infty x(t) e_{\cminus z}(\sigma(t), 0)\ddelta t$ on $\T_
 \label{thm:laplace_basic}
 \lean{BPCh3.HasLaplace.linear, BPCh3.deltaExp_circleMinus_sigma, BPCh3.hasLaplace_one}
 \uses{def:laplace}
+\leanok
 $\Lap$ is linear; $e_{\cminus z}(\sigma(t), 0) = -\frac{(\cminus z)(t)}{z} e_{\cminus z}(t, 0)$;
 $\Lap\{1\}(z) = 1/z$.
 \end{theorem}
 \begin{proof}
+\leanok
 Theorem 2.36 (ii).
 \end{proof}
 
@@ -484,10 +494,12 @@ Theorem 2.36 (ii).
 \lean{BPCh3.HasLaplace.deltaDeriv, BPCh3.HasLaplace.deltaDeriv_two,
   BPCh3.HasLaplace.deltaIntegral}
 \uses{thm:laplace_basic}
+\leanok
 $\Lap\{x^\ddelta\} = z\Lap\{x\} - x(0)$, $\Lap\{x^{\ddelta\ddelta}\} = z^2\Lap\{x\} - zx(0) -
 x^\ddelta(0)$, $\Lap\{\int_0^t x\} = \Lap\{x\}/z$.
 \end{theorem}
 \begin{proof}
+\leanok
 Integration by parts (Theorem 1.77).
 \end{proof}
 
@@ -495,9 +507,11 @@ Integration by parts (Theorem 1.77).
 \label{thm:laplace_table}
 \lean{BPCh3.hasLaplace_taylorMono, BPCh3.hasLaplace_deltaExp}
 \uses{thm:laplace_deriv, lem:taylor_deriv}
+\leanok
 $\Lap\{h_k(\cdot, 0)\}(z) = 1/z^{k+1}$ and $\Lap\{e_\alpha(\cdot, 0)\}(z) = 1/(z - \alpha)$.
 \end{theorem}
 \begin{proof}
+\leanok
 Induction on $k$ with Theorem 3.89; Lemma 3.85.
 \end{proof}
 
@@ -505,10 +519,12 @@ Induction on $k$ with Theorem 3.89; Lemma 3.85.
 \label{thm:shifting}
 \lean{BPCh3.ShiftHyp, BPCh3.shifting}
 \uses{thm:laplace_deriv, thm:3_32, thm:3_24}
+\leanok
 $\Lap\{e_\alpha \sin_{\beta/(1+\mu\alpha)}\} = \frac{\beta}{(z-\alpha)^2 + \beta^2}$ and the three
 companion formulas.
 \end{theorem}
 \begin{proof}
+\leanok
 $e_\alpha\sin_{\beta/(1+\mu\alpha)}$ solves $x^{\ddelta\ddelta} - 2\alpha x^\ddelta + (\alpha^2 +
 \beta^2) x = 0$; transform with Exercise 3.88.
 \end{proof}
@@ -525,11 +541,17 @@ $(f * g)(t) = \int_0^t f(t, \sigma(s)) g(s)\ddelta s$ for $f \in \{e_\alpha, \co
 \begin{theorem}[Convolution Theorem, Theorem 3.106; Corollary 3.110]
 \label{thm:convolution}
 \lean{BPCh3.hasLaplace_conv, BPCh3.conv_comm}
-\uses{def:conv, thm:laplace_deriv}
-$\Lap\{f * g\} = \Lap\{f\}\Lap\{g\}$, and $f * g = g * f$ for kernels $f, g$.
+\uses{def:conv, thm:laplace_deriv, thm:laplace_table}
+\leanok
+$\Lap\{f * g\} = \Lap\{f\}\Lap\{g\}$, and $f * g = g * f$ for the kernels
+$f, g \in \{e_\alpha, \cosh_\alpha, \sinh_\alpha, \cos_\alpha, \sin_\alpha\}$. (The kernels $h_k$
+need Theorem 1.117.)
 \end{theorem}
 \begin{proof}
-$f * g$ solves a first or second order IVP (variation of constants, Theorem 2.77); transform it.
+\leanok
+For $f = e_\lambda$, $y = f * g = e_\lambda(t, 0)\int_0^t g(s) e_{\cminus\lambda}(\sigma(s), 0)\ddelta s$
+solves $y^\ddelta = \lambda y + g$, $y(0) = 0$; transform it. The other kernels are combinations
+of two exponentials, and $e_\lambda * e_\nu = e_\nu * e_\lambda$ by Theorem 3.112 (i)--(ii).
 \end{proof}
 
 \begin{theorem}[Theorem 3.112 (i)--(x)]
@@ -537,10 +559,17 @@ $f * g$ solves a first or second order IVP (variation of constants, Theorem 2.77
 \lean{BPCh3.conv_deltaExp_deltaExp, BPCh3.conv_deltaExp_self, BPCh3.conv_deltaExp_taylorMono,
   BPCh3.conv_deltaExp_sinΔ, BPCh3.conv_deltaExp_cosΔ, BPCh3.conv_sinΔ_sinΔ,
   BPCh3.conv_cosΔ_cosΔ, BPCh3.conv_sinΔ_cosΔ, BPCh3.conv_sinΔ_self, BPCh3.conv_cosΔ_self}
-\uses{def:conv}
-Closed forms for convolutions of $e_\alpha$, $\sin_\alpha$, $\cos_\alpha$, $h_k$. Parts (xi),
-(xii) are to be added from the printed text.
+\uses{def:conv, lem:taylor_deriv}
+\leanok
+Closed forms for convolutions of $e_\alpha$, $\sin_\alpha$, $\cos_\alpha$, $h_k$. Parts (ix) and
+(x) are corrected: $t\cos_\alpha(t, 0)/2$ is replaced by
+$\frac14\big(e_{i\alpha}(t, 0)\int_0^t \frac{\ddelta s}{1 + i\alpha\mu(s)} +
+e_{-i\alpha}(t, 0)\int_0^t \frac{\ddelta s}{1 - i\alpha\mu(s)}\big)$, which equals it on $\R$.
+Parts (xi), (xii) are to be added from the printed text.
 \end{theorem}
 \begin{proof}
-Each convolution solves an IVP by Theorem 2.77; solve it explicitly.
+\leanok
+Write each kernel as a combination of exponentials; (i) and (ii) follow from
+$e_\alpha(t, \sigma(s)) = e_\alpha(t, 0)e_{\cminus\alpha}(\sigma(s), 0)$ and Theorem 1.77; (iii) by
+differentiating $e_{\cminus\alpha}(t, 0)$ times the right-hand side.
 \end{proof}
