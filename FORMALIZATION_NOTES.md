@@ -73,7 +73,7 @@ Each entry names the Lean declaration that carries the decision. These notes wil
 10. **Theorem 3.106 and Corollary 3.110: scope and hypotheses.** These are proved for the
    kernels `e_α, cosh_α, sinh_α, cos_α, sin_α`. The `h_k` cases use Theorem 1.117
    (differentiating `∫₀^t h_k(t, σ(s)) g(s) Δs` in `t`), which neither TimeScales nor this
-   project has yet; they are deferred. For each exponent `λ` of the kernel the convolution
+   project has yet; they are deferred (agreed with John M. Davis, 2026-12-03). For each exponent `λ` of the kernel the convolution
    theorem assumes `e_λ e_{⊖z} → 0` and `(e_λ * g) e_{⊖z} → 0`, which is what the book's proof
    uses through Theorem 3.87 and Example 3.91 (`BPCh3.hasLaplace_conv`, `BPCh3.conv_comm`).
 
