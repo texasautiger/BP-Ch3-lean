@@ -1,4 +1,5 @@
 import BPCh3.SecondOrder
+import BPCh3.Uniqueness
 import BPCh3.Wronskian
 import BPCh3.HyperTrig
 import BPCh3.ReductionOfOrder

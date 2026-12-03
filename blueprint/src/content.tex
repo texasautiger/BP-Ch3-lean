@@ -29,10 +29,12 @@ $L_2 y = f$ is regressive if $p, q, f \in \Crd$ and $1 - \mu p + \mu^2 q \neq 0$
 \label{thm:3_1}
 \lean{BPCh3.L2_linear_comb, BPCh3.IsSolution.linear_comb, BPCh3.IsSolution.add_homogeneous}
 \uses{def:L2}
+\leanok
 $L_2$ is linear; combinations of solutions of $L_2 y = 0$ are solutions; a homogeneous solution
 plus a solution of $L_2 y = f$ solves $L_2 y = f$.
 \end{theorem}
 \begin{proof}
+\leanok
 Linearity of the $\ddelta$-derivative.
 \end{proof}
 
@@ -40,14 +42,19 @@ Linearity of the $\ddelta$-derivative.
 \label{thm:3_4}
 \lean{BPCh3.IsSolution.eq_of_initial}
 \uses{def:regressive_eq}
+\leanok
 If $L_2 y = f$ is regressive, two solutions with the same $y(t_0)$, $y^\ddelta(t_0)$ at
 $t_0 \in \T^{\kappa^2}$ agree on $\T^\kappa$. (The book takes this, together with existence,
 from Corollary 5.90. Existence is deferred to a later phase.)
 \end{theorem}
 \begin{proof}
-Rewrite as a $2 \times 2$ first order system for $(y, y^\ddelta)$; a Gronwall estimate gives
-uniqueness forward, and regressivity solves uniquely for $y(t)$ at left-scattered points going
-backward.
+\leanok
+Let $w = y - z$ and $V = (w, w^\ddelta)$, so $\|V^\ddelta\| \le (1 + |p| + |q|)\|V\|$ on
+$\T^{\kappa^2}$. Induction on $\T$ forward from $t_0$: at right-scattered points
+$V^\sigma = V + \mu V^\ddelta$; at right-dense points the mean value inequality on a short
+interval forces $V = 0$; left-dense points follow by continuity. Backward induction is the same,
+except at left-scattered points, where regressivity (3.2) solves the $2 \times 2$ system for
+$V(\rho(t))$ uniquely.
 \end{proof}
 
 \begin{definition}[Wronskian, fundamental system, Definition 3.5]
@@ -63,9 +70,11 @@ system if $W \neq 0$ on $\T^\kappa$.
 \label{lem:3_6}
 \lean{BPCh3.wronskian_eq_div_mu}
 \uses{def:wronskian}
+\leanok
 If $\mu(t) \neq 0$ then $W(t) = \bigl(y_1(t) y_2^\sigma(t) - y_1^\sigma(t) y_2(t)\bigr)/\mu(t)$.
 \end{lemma}
 \begin{proof}
+\leanok
 $f^\ddelta(t) = (f^\sigma(t) - f(t))/\mu(t)$ at right-scattered $t$.
 \end{proof}
 
@@ -73,10 +82,12 @@ $f^\ddelta(t) = (f^\sigma(t) - f(t))/\mu(t)$ at right-scattered $t$.
 \label{thm:3_7}
 \lean{BPCh3.IsFundamentalSystem.general_solution, BPCh3.IsFundamentalSystem.ivp_solution}
 \uses{def:wronskian, thm:3_1, thm:3_4}
+\leanok
 If $y_1, y_2$ is a fundamental system, every solution of $L_2 y = 0$ is $\alpha y_1 + \beta y_2$,
 and the IVP $y(t_0) = y_0$, $y^\ddelta(t_0) = y_0'$ is solved by Cramer's rule.
 \end{theorem}
 \begin{proof}
+\leanok
 Solve the linear system (3.4) and apply Theorem 3.4.
 \end{proof}
 
@@ -85,11 +96,13 @@ Solve the linear system (3.4) and apply Theorem 3.4.
 \lean{BPCh3.wronskian_eq_sigma, BPCh3.hasDeltaDerivAt_wronskian,
   BPCh3.hasDeltaDerivAt_wronskian_of_isSolution}
 \uses{def:wronskian}
+\leanok
 (i) $W = y_1^\sigma y_2^\ddelta - y_1^\ddelta y_2^\sigma$;
 (ii) $W^\ddelta = y_1^\sigma y_2^{\ddelta\ddelta} - y_1^{\ddelta\ddelta} y_2^\sigma$;
 (iii) for solutions of $L_2 y = 0$, $W^\ddelta = (-p + \mu q) W$.
 \end{lemma}
 \begin{proof}
+\leanok
 $f^\sigma = f + \mu f^\ddelta$ and the product rule.
 \end{proof}
 
@@ -97,9 +110,11 @@ $f^\sigma = f + \mu f^\ddelta$ and the product rule.
 \label{thm:abel}
 \lean{BPCh3.abel}
 \uses{lem:3_9, def:regressive_eq}
+\leanok
 $W(t) = e_{-p + \mu q}(t, t_0) W(t_0)$.
 \end{theorem}
 \begin{proof}
+\leanok
 By Lemma 3.9 (iii), $W$ solves $W^\ddelta = (-p + \mu q) W$; regressivity (3.2) says
 $-p + \mu q \in \Reg$; apply Theorem 2.62.
 \end{proof}
@@ -117,9 +132,11 @@ $q \in \Crd$.
 \label{thm:3_12}
 \lean{BPCh3.isSolutionSigma_iff, BPCh3.isSolution_iff_isSolutionSigma}
 \uses{def:sigma_eq, def:regressive_eq}
+\leanok
 Regressive equations of the forms (3.1) and (3.6) can be converted into each other.
 \end{theorem}
 \begin{proof}
+\leanok
 Expand $x^\sigma = x + \mu x^\ddelta$ and $x^{\ddelta\sigma} = x^\ddelta + \mu x^{\ddelta\ddelta}$.
 \end{proof}
 
@@ -127,9 +144,11 @@ Expand $x^\sigma = x + \mu x^\ddelta$ and $x^{\ddelta\sigma} = x^\ddelta + \mu x
 \label{thm:abel_sigma}
 \lean{BPCh3.abel_sigma, BPCh3.wronskian_const}
 \uses{thm:3_12, lem:3_9}
+\leanok
 $W(t) = W(t_0) e_{\cminus p}(t, t_0)$; in particular $W$ is constant when $p = 0$.
 \end{theorem}
 \begin{proof}
+\leanok
 $W^\ddelta = -p W^\sigma$; apply Theorem 2.71.
 \end{proof}
 
