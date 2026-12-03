@@ -73,12 +73,37 @@ Each entry names the Lean declaration that carries the decision. These notes wil
    `(e_{iα}(t, 0) ∫₀^t 1/(1 + iαμ) Δs + e_{-iα}(t, 0) ∫₀^t 1/(1 - iαμ) Δs)/4`, which follows
    from Theorem 3.112 (ii) (`BPCh3.conv_sinΔ_self`, `BPCh3.conv_cosΔ_self`).
 
-10. **Theorem 3.106 and Corollary 3.110: scope and hypotheses.** These are proved for the
-   kernels `e_α, cosh_α, sinh_α, cos_α, sin_α`. The `h_k` cases use Theorem 1.117
-   (differentiating `∫₀^t h_k(t, σ(s)) g(s) Δs` in `t`), which neither TimeScales nor this
-   project has yet; they are deferred (agreed with John M. Davis, 2026-12-03). For each exponent `λ` of the kernel the convolution
+10. **Theorem 3.106 and Corollary 3.110: hypotheses and the `h_k` cases.** Both are proved for
+   every kernel `e_α, cosh_α, sinh_α, cos_α, sin_α, h_k` (`BPCh3.hasLaplace_conv`,
+   `BPCh3.conv_comm`). For each exponent `λ` of an exponential-type kernel the convolution
    theorem assumes `e_λ e_{⊖z} → 0` and `(e_λ * g) e_{⊖z} → 0`, which is what the book's proof
-   uses through Theorem 3.87 and Example 3.91 (`BPCh3.hasLaplace_conv`, `BPCh3.conv_comm`).
+   uses through Theorem 3.87 and Example 3.91; for `h_k` it assumes `h_j e_{⊖z} → 0` and
+   `(h_j * g) e_{⊖z} → 0` for `j ≤ k` (Theorems 3.89, 3.90). The `h_k` cases were first deferred
+   (2026-12-03) and then completed after Theorem 1.117 was formalized (item 11). The book's
+   proofs of these cases use Chapter 5 (the variation of constants formula, Theorem 5.119, and
+   uniqueness for higher-order IVPs). We use instead:
+   - `(h_{k+1} * g)^Δ = h_k * g` and `(h_0 * g)(t) = ∫₀^t g`, from Theorem 1.117
+     (`BPCh3.hasDeltaDerivAt_conv_taylorMono_succ`, `BPCh3.conv_taylorMono_succ_eq`), so
+     `ℒ{h_k * g} = ℒ{g}/z^{k+1}` follows from Theorem 3.89 (`BPCh3.hasLaplace_conv_taylorMono`);
+   - `h_m * h_n = h_{m+n+1}` (`BPCh3.conv_taylorMono_taylorMono`), which is symmetric in `m, n`;
+   - `h_k * e_α = e_α * h_k`, both being the right-hand side of Theorem 3.112 (iii) for `α ≠ 0`
+     and `h_{k+1}` for `α = 0` (`BPCh3.conv_taylorMono_deltaExp`).
+
+11. **Theorem 1.117: hypotheses.** `BPCh3/Leibniz.lean` proves Theorem 1.117 (i) and (ii)
+   (`TimeScale.hasDeltaDerivAt_deltaIntegral_param`,
+   `TimeScale.hasDeltaDerivAt_deltaIntegral_param_left`) under weaker hypotheses than printed,
+   and the printed form as a corollary (`..._of_continuousWithinAt`). Continuity of `f` at
+   `(t, t)` is only assumed when `σ(t) = t`; at a right-scattered `t`, boundedness of `f` near
+   `(t, t)` suffices. This matters for the book's own application: for
+   `f(t, s) = h_k(t, σ(s)) g(s)` with `g` rd-continuous, `f` is not continuous at `(t, t)` when
+   `t` is right-scattered and left-dense (`σ(s) → t ≠ σ(t)` as `s → t⁻`), so the printed
+   hypothesis fails there although the conclusion holds. The uniform estimate is assumed for
+   `r ∈ [a, t)` (the book: `[a, σ(t)]`), and the integrability of `f(s, ·)`, implicit in the
+   book, is assumed as rd-continuity. The proof splits `∫_a^s f(s, ·) = ∫_a^t f(s, ·) +
+   ∫_t^s f(s, ·)` instead of following the printed estimate. The supporting facts about `h_k`
+   (`|h_k(t, s)| ≤ |t - s|^k` and local Lipschitz bounds in each variable, hence continuity
+   of `h_k(t, ·)`) are in `BPCh3/TaylorMonomials.lean`. The module only depends on TimeScales
+   and is written in its style so that it can be moved there.
 
 ## Other formalization choices
 

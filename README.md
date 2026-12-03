@@ -20,14 +20,15 @@ which formalizes Chapters 1–2 of the same book (the AFTS core library).
 | `BPCh3/EulerCauchy.lean` | §3.7 | Thms 3.63, 3.66 |
 | `BPCh3/VariationOfParameters.lean` | §3.8 | Thm 3.73 |
 | `BPCh3/Annihilator.lean` | §3.9 | Def 3.77, Exercise 3.79, Table 3.1 |
-| `BPCh3/TaylorMonomials.lean` | §1.6 | `h_k(t, s)` (not yet in TimeScales) |
+| `BPCh3/Leibniz.lean` | §1.7 | Thm 1.117, Exercise 1.118 (self-contained, TimeScales style) |
+| `BPCh3/TaylorMonomials.lean` | §1.6 | `h_k(t, s)`, bounds and continuity (not yet in TimeScales) |
 | `BPCh3/Laplace/Basic.lean` | §3.10 | Def 3.82, Thms 3.84–3.99 |
 | `BPCh3/Laplace/Convolution.lean` | §3.10 | Def 3.104, Thm 3.106, Cor 3.110, Thm 3.112 |
 
-**Status:** every stated result of §3.1–3.10 is proved, with no `sorry`. Theorem 3.4 is proved
-in its uniqueness form; existence (the book's Corollary 5.90, from Chapter 5) is deferred. The
-`h_k`-kernel cases of Theorem 3.106 and Corollary 3.110 (which need Theorem 1.117) are not
-yet stated. Departures from the printed text are listed in
+**Status:** every stated result of §3.1–3.10 is proved, with no `sorry`, including all kernel
+cases of Theorem 3.106 and Corollary 3.110 (the `h_k` cases via Theorem 1.117). Theorem 3.4 is
+proved in its uniqueness form; existence (the book's Corollary 5.90, from Chapter 5) is
+deferred. Departures from the printed text are listed in
 [`FORMALIZATION_NOTES.md`](FORMALIZATION_NOTES.md).
 
 ## Build

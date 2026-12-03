@@ -16,7 +16,10 @@ import BPCh3.Laplace.Basic
 ## Main statements
 
 * `BPCh3.hasLaplace_conv` (Theorem 3.106, Exercise 3.107) and `BPCh3.conv_comm`
-  (Corollary 3.110), for the exponential-type kernels `e_α, cosh_α, sinh_α, cos_α, sin_α`.
+  (Corollary 3.110), for all kernels `e_α, cosh_α, sinh_α, cos_α, sin_α, h_k`.
+* `BPCh3.hasDeltaDerivAt_conv_taylorMono_succ`: `(h_{k+1} * g)^Δ = h_k * g`, from
+  Theorem 1.117.
+* `BPCh3.conv_taylorMono_taylorMono`: `h_m * h_n = h_{m+n+1}`.
 * `BPCh3.conv_deltaExp_deltaExp`, …, `BPCh3.conv_cosΔ_taylorMono` (Theorem 3.112 (i)–(xii),
   Exercise 3.113).
 
@@ -25,8 +28,11 @@ import BPCh3.Laplace.Basic
 Every exponential-type kernel is `c₁ e_{λ₁}(t, s) + c₂ e_{λ₂}(t, s)`, and
 `e_λ(t, σ(s)) = e_λ(t, 0) e_{⊖λ}(σ(s), 0)`, so all convolutions reduce to
 `V(λ, ν)(t) = (e_λ * e_ν)(t)` (`BPCh3.convV`), computed in Theorem 3.112 (i)–(ii).
-The cases of Theorem 3.106 and Corollary 3.110 with `f = h_k` need Theorem 1.117
-(differentiation under the integral), which is not available, and are not covered.
+For `f = h_k`, Theorem 1.117 (`TimeScale.hasDeltaDerivAt_deltaIntegral_param`) gives
+`(h_{k+1} * g)^Δ = h_k * g` and `(h_0 * g)(t) = ∫₀^t g`, so `h_k * g` is a `(k+1)`-fold integral
+of `g`. Theorem 3.106 then follows from Theorem 3.89, in place of the book's appeal to the
+variation of constants formula of Theorem 5.119; Corollary 3.110 follows from
+`h_m * h_n = h_{m+n+1}` and from Theorem 3.112 (iii), in place of the book's uniqueness argument.
 Theorem 3.112 (ix)–(x) are stated in a corrected form (see `FORMALIZATION_NOTES.md`).
 Parts (xi) and (xii) were transcribed from the printed page (p. 132) and follow from (iii)
 for `e_{±iα} * h_k` by induction on `k`.
@@ -320,9 +326,9 @@ theorem conv_comb_eq (h0 : (0 : ℝ) ∈ T) {f : ℝ → ℝ → ℂ} {g : ℝ �
 /-- **Theorem 3.106 (Convolution Theorem)** (Exercise 3.107), for the exponential-type
 kernels `e_α, cosh_α, sinh_α, cos_α, sin_α`. For each exponent `λ` of the kernel
 (`f = Σ cᵢ e_{λᵢ}`) we assume `e_λ e_{⊖z} → 0` and `(e_λ * g) e_{⊖z} → 0`, which is what the
-book's proof uses (through Theorem 3.87 and Example 3.91). The case `f = h_k` needs
-Theorem 1.117 and is not covered. -/
-theorem hasLaplace_conv (hT : IsT0 T) (K : Kernel) (hK : K.Admissible T) (hK' : K.IsExp)
+book's proof uses (through Theorem 3.87 and Example 3.91). See `BPCh3.hasLaplace_conv` for all
+kernels. -/
+theorem hasLaplace_conv_exp (hT : IsT0 T) (K : Kernel) (hK : K.Admissible T) (hK' : K.IsExp)
     {g : ℝ → ℂ} (hg : T.IsRdContinuous g) {z F G : ℂ}
     (hF : HasLaplace T (fun t ↦ K.eval T t 0) z F) (hG : HasLaplace T g z G)
     (hlim : ∀ l ∈ K.exponents,
@@ -346,9 +352,9 @@ theorem hasLaplace_conv (hT : IsT0 T) (K : Kernel) (hK : K.Admissible T) (hK' : 
   rw [hFeq]
   field_simp
 
-/-- **Corollary 3.110.** For exponential-type kernels `f, g`, `f * g = g * f` on `T₀`. (The
-cases involving `h_k` need Theorem 1.117 and are not covered.) -/
-theorem conv_comm (hT : IsT0 T) (K L : Kernel) (hK : K.Admissible T) (hL : L.Admissible T)
+/-- **Corollary 3.110** for exponential-type kernels `f, g`: `f * g = g * f` on `T₀`. See
+`BPCh3.conv_comm` for all kernels. -/
+theorem conv_comm_exp (hT : IsT0 T) (K L : Kernel) (hK : K.Admissible T) (hL : L.Admissible T)
     (hK' : K.IsExp) (hL' : L.IsExp) {t : ℝ} (ht : t ∈ T) :
     conv T (K.eval T) (fun s ↦ L.eval T s 0) t = conv T (L.eval T) (fun s ↦ K.eval T s 0) t := by
   obtain ⟨c₁, l₁, c₂, l₂, -, -, hl₁, hl₂, hf⟩ := Kernel.decomp hK' hK
@@ -970,5 +976,331 @@ theorem conv_cosΔ_taylorMono (hT : IsT0 T) {α : ℝ} (h0 : α ≠ 0) (k : ℕ)
     (fun t s ↦ by simp only [Kernel.eval, cosΔ]; ring) (isRdContinuous_taylorMono k hT.zero_mem)
     ht, hE₁, hE₂, ← (taylorConvRHS_I h0 k t).2]
   ring
+
+/-! ### Taylor kernels: Theorem 3.106 and Corollary 3.110 for `h_k` -/
+
+theorem isRdContinuous_taylorMono_sigma_mul (k : ℕ) {g : ℝ → ℂ} (hg : T.IsRdContinuous g)
+    {t : ℝ} (ht : t ∈ T) : T.IsRdContinuous (fun s ↦ taylorMono T k t (T.σ s) * g s) :=
+  (isRdContinuous_taylorMono_sigma k ht).mul hg
+
+/-- `(h_0 * g)(t) = ∫₀^t g(s) Δs`. -/
+theorem conv_taylorMono_zero_eq (g : ℝ → ℂ) (t : ℝ) :
+    conv T (taylorMono T 0) g t = T.deltaIntegral g 0 t :=
+  T.deltaIntegral_congr_on (fun s _ ↦ by rw [taylorMono_zero_apply, one_mul]) 0 t
+
+/-- `(h_{k+1} * g)^Δ = h_k * g` on `T₀`, by Theorem 1.117 (i) applied to
+`f(t, s) = h_{k+1}(t, σ(s)) g(s)`. -/
+theorem hasDeltaDerivAt_conv_taylorMono_succ (hT : IsT0 T) (k : ℕ) {g : ℝ → ℂ}
+    (hg : T.IsRdContinuous g) {t : ℝ} (ht : t ∈ T) :
+    T.HasDeltaDerivAt (conv T (taylorMono T (k + 1)) g) (conv T (taylorMono T k) g t) t := by
+  have h0 := hT.zero_mem
+  set F : ℝ → ℝ → ℂ := fun s r ↦ taylorMono T (k + 1) s (T.σ r) * g r with hF
+  set F' : ℝ → ℝ → ℂ := fun s r ↦ taylorMono T k s (T.σ r) * g r with hF'
+  have hσt := T.sigma_mem ht
+  have hfst : Tendsto Prod.fst (𝓝[(T : Set ℝ) ×ˢ (T : Set ℝ)] (t, t)) (𝓝[(T : Set ℝ)] t) :=
+    continuous_fst.continuousWithinAt.tendsto_nhdsWithin fun _ hp ↦ hp.1
+  have hsnd : Tendsto Prod.snd (𝓝[(T : Set ℝ) ×ˢ (T : Set ℝ)] (t, t)) (𝓝[(T : Set ℝ)] t) :=
+    continuous_snd.continuousWithinAt.tendsto_nhdsWithin fun _ hp ↦ hp.2
+  -- the uniform estimate
+  have hu : ∀ ε > 0, ∀ᶠ s in 𝓝[(T : Set ℝ)] t, ∀ r ∈ T, 0 ≤ r → r < t →
+      ‖F (T.σ t) r - F s r - (T.σ t - s) • F' t r‖ ≤ ε * |T.σ t - s| := by
+    obtain ⟨G, hG0, hG⟩ := hg.exists_norm_le_on_Icc 0 t
+    set B := T.σ t + 2
+    set L := B ^ (k - 1) * G
+    have hB : 0 ≤ B := by have := (hT.nonneg t ht).trans (T.le_sigma t); positivity
+    have hL : 0 ≤ L := by positivity
+    intro ε hε
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds
+      (Metric.ball_mem_nhds t (show 0 < min 1 (ε / (L + 1)) by positivity))] with s hsT hsδ
+    intro r hr hr0 hrt
+    rw [Metric.mem_ball, Real.dist_eq, lt_min_iff] at hsδ
+    have hu := T.sigma_mem hr
+    have hut : T.σ r ≤ t := T.sigma_le_of_lt ht hrt
+    have hu0 : 0 ≤ T.σ r := hr0.trans (T.le_sigma r)
+    have e1 := taylorMono_succ_sub k hσt hsT hu
+    have e2 : T.deltaIntegral (fun τ ↦ taylorMono T k τ (T.σ r) - taylorMono T k t (T.σ r))
+        s (T.σ t) = T.deltaIntegral (fun τ ↦ taylorMono T k τ (T.σ r)) s (T.σ t) -
+          (T.σ t - s) • taylorMono T k t (T.σ r) := by
+      rw [T.deltaIntegral_sub (isRdContinuous_taylorMono k hu) (isRdContinuous_const T _) hsT hσt,
+        T.deltaIntegral_const hsT hσt]
+    have e : F (T.σ t) r - F s r - (T.σ t - s) • F' t r =
+        T.deltaIntegral (fun τ ↦ taylorMono T k τ (T.σ r) - taylorMono T k t (T.σ r))
+          s (T.σ t) * g r := by
+      rw [e2, ← e1]
+      simp only [hF, hF', Complex.real_smul]
+      ring
+    have hI : ‖T.deltaIntegral (fun τ ↦ taylorMono T k τ (T.σ r) - taylorMono T k t (T.σ r))
+        s (T.σ t)‖ ≤ B ^ (k - 1) * |s - t| * |T.σ t - s| := by
+      refine T.norm_deltaIntegral_le_of_norm_le_abs hsT hσt fun τ hτ h1 h2 ↦ ?_
+      have hτt := T.abs_sub_le_of_mem_Ico_sigma hτ h1 h2
+      have hmin := le_min (show t - 1 ≤ s by linarith [(abs_lt.mp hsδ.1).1])
+        (show t - 1 ≤ T.σ t by linarith [T.le_sigma t])
+      have hmax := max_le (show s ≤ T.σ t + 1 by linarith [(abs_lt.mp hsδ.1).2, T.le_sigma t])
+        (show T.σ t ≤ T.σ t + 1 by linarith)
+      have hBv : B = T.σ t + 2 := rfl
+      have hst := T.le_sigma t
+      have ht0 := hT.nonneg t ht
+      have hτu : |τ - T.σ r| ≤ B := abs_le.mpr ⟨by linarith, by linarith⟩
+      have htu : |t - T.σ r| ≤ B := abs_le.mpr ⟨by linarith, by linarith⟩
+      calc _ ≤ B ^ (k - 1) * |τ - t| := norm_taylorMono_sub_le k hτ ht hu hτu htu
+        _ ≤ B ^ (k - 1) * |s - t| := by gcongr
+    rw [e, norm_mul]
+    calc _ ≤ B ^ (k - 1) * |s - t| * |T.σ t - s| * G :=
+          mul_le_mul hI (hG r ⟨hr, hr0, hrt.le⟩) (norm_nonneg _) (by positivity)
+      _ = (L * |s - t|) * |T.σ t - s| := by ring
+      _ ≤ ε * |T.σ t - s| := by
+          refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+          calc L * |s - t| ≤ (L + 1) * |s - t| := by nlinarith [abs_nonneg (s - t)]
+            _ ≤ (L + 1) * (ε / (L + 1)) := by gcongr; exact hsδ.2.le
+            _ = ε := by field_simp
+  -- the local bound
+  have hbdd : ∃ M, ∀ᶠ p in 𝓝[(T : Set ℝ) ×ˢ (T : Set ℝ)] (t, t), ‖F p.1 p.2‖ ≤ M := by
+    obtain ⟨G, hG0, hG⟩ := hg.exists_norm_le_on_Icc (t - 1) (t + 1)
+    have hσev : ∀ᶠ r in 𝓝[(T : Set ℝ)] t, T.σ r ≤ T.σ t + 1 := by
+      rcases T.sigma_eq_self_or_isRightScattered ht with hσ | hrs
+      · filter_upwards [(T.tendsto_sigma_nhdsWithin_of_sigma_eq ht hσ).mono_right
+          nhdsWithin_le_nhds (Iio_mem_nhds (lt_add_one t))] with r hr
+        rw [hσ]
+        exact le_of_lt hr
+      · filter_upwards [T.eventually_le_of_not_isRightDense ht
+          fun hrd ↦ hrs.lt_sigma.ne' hrd.sigma_eq] with r hrt
+        linarith [T.sigma_mono ht hrt]
+    have hball : Metric.ball t 1 ∈ 𝓝[(T : Set ℝ)] t :=
+      mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds t one_pos)
+    set D := T.σ t - t + 3 with hDv
+    have hD0 : 0 ≤ D := by linarith [T.le_sigma t]
+    refine ⟨D ^ (k + 1) * G, ?_⟩
+    filter_upwards [hfst.eventually self_mem_nhdsWithin, hsnd.eventually self_mem_nhdsWithin,
+      hsnd.eventually hσev, hfst.eventually hball, hsnd.eventually hball] with p hp1 hp2 hp3 hp4 hp5
+    rw [Real.dist_eq] at hp4 hp5
+    have h4 := abs_lt.mp hp4
+    have h5 := abs_lt.mp hp5
+    have hD : |p.1 - T.σ p.2| ≤ D :=
+      abs_le.mpr ⟨by linarith [T.le_sigma p.2], by linarith [T.le_sigma p.2, T.le_sigma t]⟩
+    simp only [hF, norm_mul]
+    exact mul_le_mul ((norm_taylorMono_le (k + 1) hp1 (T.sigma_mem hp2)).trans
+      (pow_le_pow_left₀ (abs_nonneg _) hD _)) (hG p.2 ⟨hp2, by linarith, by linarith⟩)
+      (norm_nonneg _) (pow_nonneg hD0 _)
+  -- continuity at `(t, t)` when `σ(t) = t`
+  have hcont : T.σ t = t →
+      ContinuousWithinAt (Function.uncurry F) ((T : Set ℝ) ×ˢ (T : Set ℝ)) (t, t) := by
+    intro hσ
+    have hval : Function.uncurry F (t, t) = 0 := by
+      simp only [Function.uncurry_apply_pair, hF, hσ, taylorMono_succ_self, zero_mul]
+    rw [ContinuousWithinAt, hval]
+    have h1 : Tendsto (fun p : ℝ × ℝ ↦ p.1 - T.σ p.2)
+        (𝓝[(T : Set ℝ) ×ˢ (T : Set ℝ)] (t, t)) (𝓝 (t - t)) :=
+      (hfst.mono_right nhdsWithin_le_nhds).sub
+        (((T.tendsto_sigma_nhdsWithin_of_sigma_eq ht hσ).comp hsnd).mono_right nhdsWithin_le_nhds)
+    have h2 : Tendsto (fun p : ℝ × ℝ ↦ ‖g p.2‖)
+        (𝓝[(T : Set ℝ) ×ˢ (T : Set ℝ)] (t, t)) (𝓝 ‖g t‖) :=
+      ((hg.continuousWithinAt_of_sigma_eq t ht hσ).tendsto.comp hsnd).norm
+    have h3 := (h1.abs.pow (k + 1)).mul h2
+    rw [sub_self, abs_zero, zero_pow (Nat.succ_ne_zero k), zero_mul] at h3
+    refine squeeze_zero_norm' ?_ h3
+    filter_upwards [hfst.eventually self_mem_nhdsWithin, hsnd.eventually self_mem_nhdsWithin]
+      with p hp1 hp2
+    simp only [Function.uncurry, hF, norm_mul]
+    exact mul_le_mul_of_nonneg_right (norm_taylorMono_le (k + 1) hp1 (T.sigma_mem hp2))
+      (norm_nonneg _)
+  have h := T.hasDeltaDerivAt_deltaIntegral_param (f := F) (f' := F') h0 ht (hT.nonneg t ht)
+    (fun s hs ↦ isRdContinuous_taylorMono_sigma_mul (k + 1) hg hs)
+    (isRdContinuous_taylorMono_sigma_mul k hg ht) hu hbdd hcont
+  have hval : conv T (taylorMono T k) g t = T.deltaIntegral (F' t) 0 t + F (T.σ t) t := by
+    change _ = T.deltaIntegral (F' t) 0 t + taylorMono T (k + 1) (T.σ t) (T.σ t) * g t
+    rw [taylorMono_succ_self, zero_mul, add_zero]
+    rfl
+  rw [hval]
+  exact h
+
+/-- `h_k * g` is continuous on `T₀` (indeed `Δ`-differentiable). -/
+theorem continuousOn_conv_taylorMono (hT : IsT0 T) (k : ℕ) {g : ℝ → ℂ}
+    (hg : T.IsRdContinuous g) : ContinuousOn (conv T (taylorMono T k) g) (T : Set ℝ) := by
+  cases k with
+  | zero =>
+    exact T.continuousOn_of_hasDeltaDerivAt fun t ht ↦
+      (T.hasDeltaDerivAt_deltaIntegral hg hT.zero_mem ht.1).congr ht.1
+        fun s _ ↦ (conv_taylorMono_zero_eq g s).symm
+  | succ k =>
+    exact T.continuousOn_of_hasDeltaDerivAt fun t ht ↦
+      hasDeltaDerivAt_conv_taylorMono_succ hT k hg ht.1
+
+/-- `(h_{k+1} * g)(t) = ∫₀^t (h_k * g)(s) Δs` on `T₀`. -/
+theorem conv_taylorMono_succ_eq (hT : IsT0 T) (k : ℕ) {g : ℝ → ℂ} (hg : T.IsRdContinuous g)
+    {t : ℝ} (ht : t ∈ T) :
+    conv T (taylorMono T (k + 1)) g t = T.deltaIntegral (conv T (taylorMono T k) g) 0 t := by
+  rw [T.deltaIntegral_eq_sub_of_hasDeltaDerivAt
+    (IsRdContinuous.of_continuousOn (continuousOn_conv_taylorMono hT k hg))
+    (fun s hs ↦ hasDeltaDerivAt_conv_taylorMono_succ hT k hg hs.1) hT.zero_mem ht]
+  simp [conv]
+
+/-- **Theorem 3.106 for `f = h_k`**: `ℒ{h_k * g}(z) = ℒ{g}(z) / z^{k+1}`, provided
+`(h_j * g)(t) e_{⊖z}(t, 0) → 0` for `j ≤ k` (the boundary terms of Theorem 3.89). -/
+theorem hasLaplace_conv_taylorMono (hT : IsT0 T) (k : ℕ) {g : ℝ → ℂ} (hg : T.IsRdContinuous g)
+    {z G : ℂ} (hG : HasLaplace T g z G) (hz0 : z ≠ 0)
+    (hlim : ∀ j ≤ k, Tendsto (fun t ↦ conv T (taylorMono T j) g t *
+      T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0) (atTopT T) (𝓝 0)) :
+    HasLaplace T (conv T (taylorMono T k) g) z (G / z ^ (k + 1)) := by
+  induction k with
+  | zero =>
+    have h := hG.deltaIntegral hT hg hz0 ((hlim 0 le_rfl).congr' (by
+      filter_upwards [eventually_mem_atTopT] with t ht
+      rw [conv_taylorMono_zero_eq, mul_comm]))
+    rw [zero_add, pow_one]
+    exact h.congr fun t _ ↦ (conv_taylorMono_zero_eq g t).symm
+  | succ k ih =>
+    have h := (ih fun j hj ↦ hlim j (hj.trans k.le_succ)).deltaIntegral hT
+      (IsRdContinuous.of_continuousOn (continuousOn_conv_taylorMono hT k hg)) hz0
+      ((hlim (k + 1) le_rfl).congr' (by
+        filter_upwards [eventually_mem_atTopT] with t ht
+        rw [conv_taylorMono_succ_eq hT k hg ht, mul_comm]))
+    rw [pow_succ, ← div_div]
+    exact h.congr fun t ht ↦ (conv_taylorMono_succ_eq hT k hg ht).symm
+
+theorem Kernel.eq_taylor_of_not_isExp {K : Kernel} (h : ¬K.IsExp) : ∃ k, K = .taylor k := by
+  cases K <;> first | exact absurd trivial h | exact ⟨_, rfl⟩
+
+/-- **Theorem 3.106 (Convolution Theorem)** (Exercise 3.107): `ℒ{f * g} = ℒ{f} ℒ{g}` for every
+kernel of Definition 3.104. For an exponential-type kernel `f = Σ cᵢ e_{λᵢ}` we assume
+`e_λ e_{⊖z} → 0` and `(e_λ * g) e_{⊖z} → 0` for each exponent `λ` (`hlim`); for `f = h_k`, that
+`h_j e_{⊖z} → 0` and `(h_j * g) e_{⊖z} → 0` for `j ≤ k` (`hlimk`). These are the boundary
+conditions used by the book's proof (through Theorems 3.87, 3.89, 3.90 and Example 3.91). -/
+theorem hasLaplace_conv (hT : IsT0 T) (K : Kernel) (hK : K.Admissible T)
+    {g : ℝ → ℂ} (hg : T.IsRdContinuous g) {z F G : ℂ}
+    (hF : HasLaplace T (fun t ↦ K.eval T t 0) z F) (hG : HasLaplace T g z G)
+    (hlim : ∀ l ∈ K.exponents,
+      Tendsto (fun t ↦ T.deltaExp (fun _ ↦ l) t 0 * T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0)
+        (atTopT T) (𝓝 0) ∧
+      Tendsto (fun t ↦ conv T (fun t s ↦ T.deltaExp (fun _ ↦ l) t s) g t *
+        T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0) (atTopT T) (𝓝 0))
+    (hlimk : ∀ k, K = .taylor k → ∀ j ≤ k,
+      Tendsto (fun t ↦ taylorMono T j t 0 * T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0)
+        (atTopT T) (𝓝 0) ∧
+      Tendsto (fun t ↦ conv T (taylorMono T j) g t *
+        T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0) (atTopT T) (𝓝 0)) :
+    HasLaplace T (conv T (K.eval T) g) z (F * G) := by
+  by_cases hK' : K.IsExp
+  · exact hasLaplace_conv_exp hT K hK hK' hg hF hG hlim
+  obtain ⟨k, rfl⟩ := Kernel.eq_taylor_of_not_isExp hK'
+  have hl := hlimk k rfl
+  have hz := hG.1
+  have := hT.neBot
+  have hz0 : z ≠ 0 := by
+    rintro rfl
+    have hc : T.circleMinus (fun _ ↦ (0 : ℂ)) = 0 := by
+      funext t
+      simp [TimeScale.circleMinus]
+    have h1 := (hl 0 (Nat.zero_le k)).1
+    simp only [hc, T.deltaExp_zero, taylorMono_zero_apply, mul_one] at h1
+    exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds h1)
+  have hFk := hasLaplace_taylorMono hT k hz hz0 fun i hi ↦ (hl i hi).1
+  have hFeq := tendsto_nhds_unique hF.2 hFk.2
+  have h := hasLaplace_conv_taylorMono hT k hg hG hz0 fun j hj ↦ (hl j hj).2
+  rw [hFeq]
+  convert h using 1
+  all_goals first | rfl | exact one_div_mul_eq_div _ _
+
+/-- `h_m * h_n = h_{m+n+1}` on `T₀`: `(h_m(·, 0) * h_n(·, 0))(t) = h_{m+n+1}(t, 0)`. -/
+theorem conv_taylorMono_taylorMono (hT : IsT0 T) (m n : ℕ) {t : ℝ} (ht : t ∈ T) :
+    conv T (taylorMono T m) (fun s ↦ taylorMono T n s 0) t = taylorMono T (m + n + 1) t 0 := by
+  induction m generalizing t with
+  | zero =>
+    rw [conv_taylorMono_zero_eq, zero_add]
+    rfl
+  | succ m ih =>
+    rw [conv_taylorMono_succ_eq hT m (isRdContinuous_taylorMono n hT.zero_mem) ht,
+      show m + 1 + n + 1 = (m + n + 1) + 1 by omega, taylorMono_succ_apply]
+    exact T.deltaIntegral_congr_on (fun s hs ↦ ih hs) 0 t
+
+/-- `(h_k * e_α(·, 0))(t)` equals the right-hand side of Theorem 3.112 (iii), for `α ≠ 0`. -/
+theorem conv_taylorMono_deltaExp_eq (hT : IsT0 T) {α : ℂ} (hα : T.IsRegressive (fun _ ↦ α))
+    (h0 : α ≠ 0) (k : ℕ) {t : ℝ} (ht : t ∈ T) :
+    conv T (taylorMono T k) (fun s ↦ T.deltaExp (fun _ ↦ α) s 0) t = taylorConvRHS T α k t := by
+  have he := isRdContinuous_deltaExp hα hT.zero_mem
+  induction k generalizing t with
+  | zero =>
+    have hd : ∀ s ∈ T.kappa, T.HasDeltaDerivAt (taylorConvRHS T α 0)
+        (T.deltaExp (fun _ ↦ α) s 0) s := fun s hs ↦ by
+      convert hasDeltaDerivAt_taylorConvRHS hT hα h0 0 hs.1 using 1
+      rw [taylorConvRHS_zero, taylorMono_zero_apply]
+      field_simp
+      ring
+    rw [conv_taylorMono_zero_eq, T.deltaIntegral_eq_sub_of_hasDeltaDerivAt he hd hT.zero_mem ht,
+      taylorConvRHS_zero_right h0, sub_zero]
+  | succ k ih =>
+    have hR : T.IsRdContinuous (taylorConvRHS T α k) := IsRdContinuous.of_continuousOn
+      (T.continuousOn_of_hasDeltaDerivAt fun s hs ↦ hasDeltaDerivAt_taylorConvRHS hT hα h0 k hs.1)
+    have hd : ∀ s ∈ T.kappa, T.HasDeltaDerivAt (taylorConvRHS T α (k + 1))
+        (taylorConvRHS T α k s) s := fun s hs ↦ by
+      convert hasDeltaDerivAt_taylorConvRHS hT hα h0 (k + 1) hs.1 using 1
+      rw [taylorConvRHS_succ h0]
+      field_simp
+      ring
+    rw [conv_taylorMono_succ_eq hT k he ht,
+      T.deltaIntegral_congr_on (g := taylorConvRHS T α k) (fun s hs ↦ ih hs) 0 t,
+      T.deltaIntegral_eq_sub_of_hasDeltaDerivAt hR hd hT.zero_mem ht,
+      taylorConvRHS_zero_right h0, sub_zero]
+
+/-- `e_α * h_k = h_k * e_α` on `T₀`. -/
+theorem conv_taylorMono_deltaExp (hT : IsT0 T) {α : ℂ} (hα : T.IsRegressive (fun _ ↦ α))
+    (k : ℕ) {t : ℝ} (ht : t ∈ T) :
+    conv T (taylorMono T k) (fun s ↦ T.deltaExp (fun _ ↦ α) s 0) t =
+      conv T (fun t s ↦ T.deltaExp (fun _ ↦ α) t s) (fun s ↦ taylorMono T k s 0) t := by
+  by_cases h0 : α = 0
+  · subst h0
+    have he : ∀ x y, T.deltaExp (fun _ ↦ (0 : ℂ)) x y = 1 := fun x y ↦ T.deltaExp_zero x y
+    have e1 : conv T (taylorMono T k) (fun s ↦ T.deltaExp (fun _ ↦ (0 : ℂ)) s 0) t =
+        conv T (taylorMono T k) (fun s ↦ taylorMono T 0 s 0) t := by
+      simp only [conv, he, taylorMono_zero_apply]
+    have e2 : conv T (fun t s ↦ T.deltaExp (fun _ ↦ (0 : ℂ)) t s) (fun s ↦ taylorMono T k s 0) t =
+        conv T (taylorMono T 0) (fun s ↦ taylorMono T k s 0) t := by
+      simp only [conv, he, taylorMono_zero_apply]
+    rw [e1, e2, conv_taylorMono_taylorMono hT k 0 ht, conv_taylorMono_taylorMono hT 0 k ht,
+      add_zero, zero_add]
+  · rw [conv_taylorMono_deltaExp_eq hT hα h0 k ht]
+    exact (conv_deltaExp_taylorMono hT hα h0 k ht).symm
+
+/-- Convolution with `h_k` is linear in the second argument. -/
+theorem conv_taylorMono_comb (hT : IsT0 T) (k : ℕ) {g₁ g₂ : ℝ → ℂ} (hg₁ : T.IsRdContinuous g₁)
+    (hg₂ : T.IsRdContinuous g₂) (c₁ c₂ : ℂ) {t : ℝ} (ht : t ∈ T) :
+    conv T (taylorMono T k) (fun s ↦ c₁ * g₁ s + c₂ * g₂ s) t =
+      c₁ * conv T (taylorMono T k) g₁ t + c₂ * conv T (taylorMono T k) g₂ t := by
+  unfold conv
+  rw [T.deltaIntegral_congr_on (g := fun s ↦ c₁ * (taylorMono T k t (T.σ s) * g₁ s) +
+      c₂ * (taylorMono T k t (T.σ s) * g₂ s)) (fun s _ ↦ by ring) 0 t,
+    T.deltaIntegral_add ((isRdContinuous_taylorMono_sigma_mul k hg₁ ht).const_mul c₁)
+      ((isRdContinuous_taylorMono_sigma_mul k hg₂ ht).const_mul c₂) hT.zero_mem ht,
+    T.deltaIntegral_const_mul, T.deltaIntegral_const_mul]
+
+/-- `f * h_n = h_n * f` for an exponential-type kernel `f`. -/
+theorem conv_comm_exp_taylor (hT : IsT0 T) (K : Kernel) (hK : K.Admissible T) (hK' : K.IsExp)
+    (n : ℕ) {t : ℝ} (ht : t ∈ T) :
+    conv T (K.eval T) (fun s ↦ taylorMono T n s 0) t =
+      conv T (taylorMono T n) (fun s ↦ K.eval T s 0) t := by
+  obtain ⟨c₁, l₁, c₂, l₂, -, -, hl₁, hl₂, hf⟩ := Kernel.decomp hK' hK
+  have h0 := hT.zero_mem
+  have e : conv T (taylorMono T n) (fun s ↦ K.eval T s 0) t = conv T (taylorMono T n)
+      (fun s ↦ c₁ * T.deltaExp (fun _ ↦ l₁) s 0 + c₂ * T.deltaExp (fun _ ↦ l₂) s 0) t := by
+    simp only [conv, hf]
+  rw [conv_comb_eq h0 hl₁ hl₂ hf (isRdContinuous_taylorMono n h0) ht, e,
+    conv_taylorMono_comb hT n (isRdContinuous_deltaExp hl₁ h0) (isRdContinuous_deltaExp hl₂ h0)
+      c₁ c₂ ht, conv_taylorMono_deltaExp hT hl₁ n ht, conv_taylorMono_deltaExp hT hl₂ n ht]
+
+/-- **Corollary 3.110.** For any two kernels `f, g` of Definition 3.104, `f * g = g * f` on
+`T₀`. -/
+theorem conv_comm (hT : IsT0 T) (K L : Kernel) (hK : K.Admissible T) (hL : L.Admissible T)
+    {t : ℝ} (ht : t ∈ T) :
+    conv T (K.eval T) (fun s ↦ L.eval T s 0) t = conv T (L.eval T) (fun s ↦ K.eval T s 0) t := by
+  by_cases hK' : K.IsExp <;> by_cases hL' : L.IsExp
+  · exact conv_comm_exp hT K L hK hL hK' hL' ht
+  · obtain ⟨n, rfl⟩ := Kernel.eq_taylor_of_not_isExp hL'
+    exact conv_comm_exp_taylor hT K hK hK' n ht
+  · obtain ⟨m, rfl⟩ := Kernel.eq_taylor_of_not_isExp hK'
+    exact (conv_comm_exp_taylor hT L hL hL' m ht).symm
+  · obtain ⟨m, rfl⟩ := Kernel.eq_taylor_of_not_isExp hK'
+    obtain ⟨n, rfl⟩ := Kernel.eq_taylor_of_not_isExp hL'
+    change conv T (taylorMono T m) (fun s ↦ taylorMono T n s 0) t =
+      conv T (taylorMono T n) (fun s ↦ taylorMono T m s 0) t
+    rw [conv_taylorMono_taylorMono hT m n ht, conv_taylorMono_taylorMono hT n m ht, add_comm m n]
 
 end BPCh3

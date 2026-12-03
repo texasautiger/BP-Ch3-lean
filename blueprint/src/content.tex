@@ -469,6 +469,42 @@ $h_{k+1}^\ddelta(t, s) = h_k(t, s)$.
 Theorem 1.74, since each $h_k(\cdot, s)$ is continuous on $\T$.
 \end{proof}
 
+\begin{lemma}[Bounds for $h_k$]
+\label{lem:taylor_bounds}
+\lean{BPCh3.norm_taylorMono_le, BPCh3.norm_taylorMono_sub_le,
+  BPCh3.exists_lipschitz_taylorMono_right, BPCh3.continuousOn_taylorMono_right,
+  BPCh3.isRdContinuous_taylorMono_sigma}
+\uses{def:taylor}
+\leanok
+$|h_k(t, s)| \le |t - s|^k$; $h_k$ is locally Lipschitz in each variable on $\T$; hence
+$s \mapsto h_k(t, \sigma(s))$ is rd-continuous.
+\end{lemma}
+\begin{proof}
+\leanok
+Induction on $k$, writing differences of $h_{k+1}$ as $\Delta$-integrals of $h_k$.
+\end{proof}
+
+\begin{theorem}[Theorem 1.117, Exercise 1.118]
+\label{thm:leibniz}
+\lean{TimeScale.hasDeltaDerivAt_deltaIntegral_fixed, TimeScale.hasDeltaDerivAt_deltaIntegral_diag,
+  TimeScale.hasDeltaDerivAt_deltaIntegral_param, TimeScale.hasDeltaDerivAt_deltaIntegral_param_left,
+  TimeScale.hasDeltaDerivAt_deltaIntegral_param_of_continuousWithinAt,
+  TimeScale.hasDeltaDerivAt_deltaIntegral_param_left_of_continuousWithinAt}
+\leanok
+If the $\Delta$-difference quotients of $f(\cdot, r)$ at $t$ converge to $f^\ddelta(t, r)$
+uniformly in $r$, and $f$ is bounded near $(t, t)$ and continuous there when $\sigma(t) = t$, then
+$\big(\int_a^t f(t, r)\ddelta r\big)^\ddelta = \int_a^t f^\ddelta(t, r)\ddelta r + f(\sigma(t), t)$
+and $\big(\int_t^b f(t, r)\ddelta r\big)^\ddelta = \int_t^b f^\ddelta(t, r)\ddelta r -
+f(\sigma(t), t)$. (The book assumes continuity at $(t, t)$ in all cases.)
+\end{theorem}
+\begin{proof}
+\leanok
+Split $\int_a^s f(s, \cdot) = \int_a^t f(s, \cdot) + \int_t^s f(s, \cdot)$. The first term is
+a parameter integral over a fixed interval; for the second, use
+$\int_t^{\sigma(t)} f(\sigma(t), \cdot) = \mu(t) f(\sigma(t), t)$ and, at right-dense $t$, the
+continuity of $f$ at $(t, t)$.
+\end{proof}
+
 \begin{definition}[Laplace transform, Definition 3.82]
 \label{def:laplace}
 \lean{BPCh3.IsT0, BPCh3.laplaceKernel, BPCh3.HasLaplace, BPCh3.laplace}
@@ -538,20 +574,37 @@ $(f * g)(t) = \int_0^t f(t, \sigma(s)) g(s)\ddelta s$ for $f \in \{e_\alpha, \co
 \sinh_\alpha, \cos_\alpha, \sin_\alpha, h_k\}$.
 \end{definition}
 
+\begin{lemma}[Convolution with $h_k$]
+\label{lem:conv_taylor}
+\lean{BPCh3.hasDeltaDerivAt_conv_taylorMono_succ, BPCh3.conv_taylorMono_succ_eq,
+  BPCh3.hasLaplace_conv_taylorMono, BPCh3.conv_taylorMono_taylorMono,
+  BPCh3.conv_taylorMono_deltaExp}
+\uses{def:conv, thm:leibniz, lem:taylor_bounds, thm:laplace_deriv, thm:3_112}
+\leanok
+$(h_{k+1} * g)^\ddelta = h_k * g$ and $(h_0 * g)(t) = \int_0^t g$; hence
+$\Lap\{h_k * g\} = \Lap\{g\}/z^{k+1}$, $h_m * h_n = h_{m+n+1}$ and $h_k * e_\alpha = e_\alpha * h_k$.
+\end{lemma}
+\begin{proof}
+\leanok
+Theorem 1.117 (i) with $f(t, s) = h_{k+1}(t, \sigma(s)) g(s)$, using $h_{k+1}(t, t) = 0$; then
+Theorem 3.89 by induction on $k$; and for $e_\alpha$, both sides equal the right-hand side of
+Theorem 3.112 (iii).
+\end{proof}
+
 \begin{theorem}[Convolution Theorem, Theorem 3.106; Corollary 3.110]
 \label{thm:convolution}
-\lean{BPCh3.hasLaplace_conv, BPCh3.conv_comm}
-\uses{def:conv, thm:laplace_deriv, thm:laplace_table}
+\lean{BPCh3.hasLaplace_conv, BPCh3.conv_comm, BPCh3.hasLaplace_conv_exp, BPCh3.conv_comm_exp}
+\uses{def:conv, thm:laplace_deriv, thm:laplace_table, lem:conv_taylor}
 \leanok
-$\Lap\{f * g\} = \Lap\{f\}\Lap\{g\}$, and $f * g = g * f$ for the kernels
-$f, g \in \{e_\alpha, \cosh_\alpha, \sinh_\alpha, \cos_\alpha, \sin_\alpha\}$. (The kernels $h_k$
-need Theorem 1.117.)
+$\Lap\{f * g\} = \Lap\{f\}\Lap\{g\}$, and $f * g = g * f$ for all kernels
+$f, g \in \{e_\alpha, \cosh_\alpha, \sinh_\alpha, \cos_\alpha, \sin_\alpha, h_k\}$.
 \end{theorem}
 \begin{proof}
 \leanok
 For $f = e_\lambda$, $y = f * g = e_\lambda(t, 0)\int_0^t g(s) e_{\cminus\lambda}(\sigma(s), 0)\ddelta s$
-solves $y^\ddelta = \lambda y + g$, $y(0) = 0$; transform it. The other kernels are combinations
-of two exponentials, and $e_\lambda * e_\nu = e_\nu * e_\lambda$ by Theorem 3.112 (i)--(ii).
+solves $y^\ddelta = \lambda y + g$, $y(0) = 0$; transform it. The other exponential kernels are
+combinations of two exponentials, and $e_\lambda * e_\nu = e_\nu * e_\lambda$ by Theorem 3.112
+(i)--(ii). For $h_k$ use Lemma~\ref{lem:conv_taylor}.
 \end{proof}
 
 \begin{theorem}[Theorem 3.112]

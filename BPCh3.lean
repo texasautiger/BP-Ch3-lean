@@ -9,6 +9,7 @@ import BPCh3.HyperTrigII
 import BPCh3.EulerCauchy
 import BPCh3.VariationOfParameters
 import BPCh3.Annihilator
+import BPCh3.Leibniz
 import BPCh3.TaylorMonomials
 import BPCh3.Laplace.Basic
 import BPCh3.Laplace.Convolution
