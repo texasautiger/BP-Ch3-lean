@@ -24,9 +24,11 @@ which formalizes Chapters 1–2 of the same book (the AFTS core library).
 | `BPCh3/Laplace/Basic.lean` | §3.10 | Def 3.82, Thms 3.84–3.99 |
 | `BPCh3/Laplace/Convolution.lean` | §3.10 | Def 3.104, Thm 3.106, Cor 3.110, Thm 3.112 |
 
-**Status:** all statements are in place; proofs are `sorry` and are being filled in section by
-section. Theorem 3.4 is proved in its uniqueness form; existence (the book's Corollary 5.90,
-from Chapter 5) is deferred.
+**Status:** every stated result of §3.1–3.10 is proved, with no `sorry`. Theorem 3.4 is proved
+in its uniqueness form; existence (the book's Corollary 5.90, from Chapter 5) is deferred. The
+`h_k`-kernel cases of Theorem 3.106 and Corollary 3.110 (which need Theorem 1.117) and
+Theorem 3.112 (xi)–(xii) are not yet stated. Departures from the printed text are listed in
+[`FORMALIZATION_NOTES.md`](FORMALIZATION_NOTES.md).
 
 ## Build
 

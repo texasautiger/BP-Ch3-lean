@@ -28,8 +28,8 @@ Each entry names the Lean declaration that carries the decision. These notes wil
 
 3. **Theorem 3.112 hypotheses.** Parts (vi)–(viii) divide by `α² - β²`, so the hypothesis
    `α ≠ β` is strengthened to `α² ≠ β²` (`BPCh3.conv_sinΔ_sinΔ`, `BPCh3.conv_cosΔ_cosΔ`,
-   `BPCh3.conv_sinΔ_cosΔ`). Parts (ix)–(x) contain a `t/2` term, transcribed as printed; check
-   them while proving. Parts (xi)–(xii) (convolutions of `sin_α`, `cos_α` with `h_k`) are not yet
+   `BPCh3.conv_sinΔ_cosΔ`). Parts (ix)–(x) are wrong as printed off `T = ℝ`: see item 9.
+   Parts (xi)–(xii) (convolutions of `sin_α`, `cos_α` with `h_k`) are not yet
    stated: they need the printed page.
 
 4. **Initial point in `T^κ` for the IVP formulas (agreed 2026-12-03).** Theorems 3.24, 3.32
@@ -57,6 +57,26 @@ Each entry names the Lean declaration that carries the decision. These notes wil
    (`BPCh3.isRdContinuous_div_wronskian_sigma`). The theorem takes `t₀ ∈ T^κ`, as in the book
    (`BPCh3.variationOfParameters`).
 
+8. **§3.10, limits along `T`.** The improper integral and all limits "as `t → ∞`" are taken
+   along `t ∈ T` (`BPCh3.atTopT`), since values off `T` are meaningless. Theorem 3.84 takes
+   `T` to be a `T₀` (`BPCh3.HasLaplace.linear`). Parts (iii)–(iv) of the Shifting Theorem 3.99
+   assume `α ± β ∈ ℛ`, which is equivalent to `-μr² ∈ ℛ` for `r = β/(1 + μα)`, i.e. to
+   `sinh_r`, `cosh_r` being defined (`BPCh3.shifting`).
+
+9. **Theorem 3.112 (ix)–(x) corrected (found 2026-12-03).** The printed
+   `(sin_α * sin_α)(t) = sin_α(t, 0)/(2α) - (t/2) cos_α(t, 0)` and
+   `(cos_α * cos_α)(t) = sin_α(t, 0)/(2α) + (t/2) cos_α(t, 0)` hold on `T = ℝ` only (on `ℤ`
+   they already fail at `t = 2`). The correct general forms replace `t cos_α(t, 0)/2` by
+   `(e_{iα}(t, 0) ∫₀^t 1/(1 + iαμ) Δs + e_{-iα}(t, 0) ∫₀^t 1/(1 - iαμ) Δs)/4`, which follows
+   from Theorem 3.112 (ii) (`BPCh3.conv_sinΔ_self`, `BPCh3.conv_cosΔ_self`).
+
+10. **Theorem 3.106 and Corollary 3.110: scope and hypotheses.** These are proved for the
+   kernels `e_α, cosh_α, sinh_α, cos_α, sin_α`. The `h_k` cases use Theorem 1.117
+   (differentiating `∫₀^t h_k(t, σ(s)) g(s) Δs` in `t`), which neither TimeScales nor this
+   project has yet; they are deferred. For each exponent `λ` of the kernel the convolution
+   theorem assumes `e_λ e_{⊖z} → 0` and `(e_λ * g) e_{⊖z} → 0`, which is what the book's proof
+   uses through Theorem 3.87 and Example 3.91 (`BPCh3.hasLaplace_conv`, `BPCh3.conv_comm`).
+
 ## Other formalization choices
 
 - **Theorem 3.45** is stated in `BPCh3/NonconstantCoeff.lean` (not with §3.4) because it is
@@ -79,8 +99,9 @@ Each entry names the Lean declaration that carries the decision. These notes wil
 - **Laplace transform (§3.10).** Inputs are assumed rd-continuous (the book: regulated). The
   book's "suitable assumptions" (3.52), (3.54), (3.55) are explicit limit hypotheses; for
   Theorem 3.90 the hypothesis is the limit for every `h_i`, `i ≤ k`, which is what the proof
-  uses. Theorem 3.99 and 3.106 assume `ShiftHyp` (the transform exists and `x e_{⊖z}`,
-  `x^Δ e_{⊖z}` tend to `0`).
+  uses. Theorem 3.99 assumes `ShiftHyp` (the transform exists and `x e_{⊖z}`,
+  `x^Δ e_{⊖z}` tend to `0`); it is proved, as in the book, by transforming the second order
+  equation that `e_α sin_r` etc. satisfy.
 - **Definition 3.77** evaluates `Dⁿ f` at `t` with `σ^[k] t ∈ T^κ` for `k < n`, in place of
   `T^{κⁿ}`.
 - **Taylor monomials** `h_k` (§1.6) are defined here (`BPCh3.taylorMono`) since TimeScales

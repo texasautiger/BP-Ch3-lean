@@ -57,7 +57,6 @@ import BPCh3
 #print axioms BPCh3.fundamental_reductionOfOrder
 #print axioms BPCh3.reals_reductionOfOrder
 #print axioms BPCh3.integers_reductionOfOrder
-#print axioms BPCh3.are
 #print axioms BPCh3.L2_linear_comb
 #print axioms BPCh3.IsSolution.linear_comb
 #print axioms BPCh3.IsSolution.add_homogeneous

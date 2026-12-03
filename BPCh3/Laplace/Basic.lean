@@ -29,6 +29,7 @@ limit of `∫₀^b` as `b → ∞`.
 The book takes `x` regulated; we assume `x` rd-continuous, which is what TimeScales'
 integration theory currently supports. The "suitable assumptions" of the book (limits such as
 (3.52), (3.54), (3.55)) are explicit hypotheses.
+Improper integrals and limits at infinity are taken along `t ∈ T` (`BPCh3.atTopT`).
 -/
 
 open Set Filter Topology
@@ -131,6 +132,54 @@ theorem deltaExp_circleMinus_sigma {z : ℂ} (hz : T.IsRegressive (fun _ ↦ z))
   simp only [circleMinus, Complex.real_smul]
   field_simp
 
+/-- The integration by parts identity behind Theorem 3.87:
+`∫₀^b x^Δ e_{⊖z}(σ(t), 0) Δt = x(b) e_{⊖z}(b, 0) - x(0) + z ∫₀^b x e_{⊖z}(σ(t), 0) Δt`. -/
+theorem deltaIntegral_deriv_mul_laplaceKernel (hT : IsT0 T) {x x' : ℝ → ℂ} {z : ℂ}
+    (hz : T.IsRegressive (fun _ ↦ z)) (hx : ∀ t ∈ T, T.HasDeltaDerivAt x (x' t) t)
+    (hx' : T.IsRdContinuous x') {b : ℝ} (hb : b ∈ T) :
+    T.deltaIntegral (fun t ↦ x' t * laplaceKernel T z t) 0 b =
+      x b * T.deltaExp (T.circleMinus (fun _ ↦ z)) b 0 - x 0 +
+        z * T.deltaIntegral (fun t ↦ x t * laplaceKernel T z t) 0 b := by
+  have hde : ∀ t ∈ T.kappa, T.HasDeltaDerivAt (fun s ↦ T.deltaExp (T.circleMinus (fun _ ↦ z)) s 0)
+      (T.circleMinus (fun _ ↦ z) t * T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0) t :=
+    fun t ht ↦ T.hasDeltaDerivAt_deltaExp hz.circleMinus hT.zero_mem ht.1
+  have hm : T.IsRdContinuous (fun t ↦ T.circleMinus (fun _ ↦ z) t *
+      T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0) :=
+    hz.circleMinus.rdContinuous.mul (isRdContinuous_deltaExp hz.circleMinus hT.zero_mem)
+  have hp := T.deltaIntegral_mul_deriv_sigma hm hx' hde (fun t ht ↦ hx t ht.1) hT.zero_mem hb
+  have c1 : T.deltaIntegral (fun t ↦ x' t * laplaceKernel T z t) 0 b =
+      T.deltaIntegral (fun t ↦ T.deltaExp (T.circleMinus (fun _ ↦ z)) (T.σ t) 0 * x' t) 0 b :=
+    T.deltaIntegral_congr_on (fun t _ ↦ by rw [laplaceKernel]; ring) 0 b
+  have c2 : T.deltaIntegral (fun t ↦ T.circleMinus (fun _ ↦ z) t *
+      T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0 * x t) 0 b =
+      -z * T.deltaIntegral (fun t ↦ x t * laplaceKernel T z t) 0 b := by
+    rw [← T.deltaIntegral_const_mul]
+    refine T.deltaIntegral_congr_on (fun t ht ↦ ?_) 0 b
+    have hne := one_add_mu_mul_ne_zero_of_isRegressive hz ht
+    rw [(deltaExp_circleMinus_sigma hz hT.zero_mem ht).1]
+    simp only [circleMinus, Complex.real_smul]
+    field_simp
+  rw [c1, hp, c2, T.deltaExp_self]
+  ring
+
+/-- `(e_{α⊖z}(·, 0)/(α - z))^Δ = e_α(·, 0) e_{⊖z}(σ(·), 0)` (used in Example 3.91). -/
+theorem hasDeltaDerivAt_deltaExp_circleSub (h0 : (0 : ℝ) ∈ T) {α z : ℂ}
+    (hα : T.IsRegressive (fun _ ↦ α)) (hz : T.IsRegressive (fun _ ↦ z)) (hαz : α - z ≠ 0)
+    {t : ℝ} (ht : t ∈ T) :
+    T.HasDeltaDerivAt
+      (fun s ↦ 1 / (α - z) * T.deltaExp (T.circleSub (fun _ ↦ α) (fun _ ↦ z)) s 0)
+      (T.deltaExp (fun _ ↦ α) t 0 * laplaceKernel T z t) t := by
+  convert (T.hasDeltaDerivAt_deltaExp (hα.circleSub hz) h0 ht).const_mul (1 / (α - z)) using 1
+  have hne' := hz.one_add_mu_smul_ne_zero ht
+  have hne'' := one_add_mu_mul_ne_zero_of_isRegressive hz ht
+  have h1 := T.circleSub_apply (fun _ ↦ α) (fun _ ↦ z) hne'
+  have h3 : T.deltaExp (T.circleSub (fun _ ↦ α) (fun _ ↦ z)) t 0 =
+      T.deltaExp (fun _ ↦ α) t 0 * T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0 :=
+    T.deltaExp_circlePlus hα hz.circleMinus ht h0
+  simp only [Complex.real_smul] at h1
+  rw [h1, h3, (deltaExp_circleMinus_sigma hz h0 ht).1]
+  field_simp
+
 /-- **Example 3.86.** `ℒ{1}(z) = 1/z` for regressive `z ≠ 0` with
 `e_{⊖z}(t, 0) → 0` as `t → ∞`. -/
 theorem hasLaplace_one (hT : IsT0 T) {z : ℂ} (hz : T.IsRegressive (fun _ ↦ z)) (h0 : z ≠ 0)
@@ -162,31 +211,7 @@ theorem HasLaplace.deltaDeriv (hT : IsT0 T) {x x' : ℝ → ℂ} {z X : ℂ}
     (hlim : Tendsto (fun t ↦ x t * T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0) (atTopT T) (𝓝 0)) :
     HasLaplace T x' z (z * X - x 0) := by
   have hz := hX.1
-  have hde : ∀ t ∈ T.kappa, T.HasDeltaDerivAt (fun s ↦ T.deltaExp (T.circleMinus (fun _ ↦ z)) s 0)
-      (T.circleMinus (fun _ ↦ z) t * T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0) t :=
-    fun t ht ↦ T.hasDeltaDerivAt_deltaExp hz.circleMinus hT.zero_mem ht.1
-  have hm : T.IsRdContinuous (fun t ↦ T.circleMinus (fun _ ↦ z) t *
-      T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0) :=
-    hz.circleMinus.rdContinuous.mul (isRdContinuous_deltaExp hz.circleMinus hT.zero_mem)
-  have key : ∀ b ∈ T, T.deltaIntegral (fun t ↦ x' t * laplaceKernel T z t) 0 b =
-      x b * T.deltaExp (T.circleMinus (fun _ ↦ z)) b 0 - x 0 +
-        z * T.deltaIntegral (fun t ↦ x t * laplaceKernel T z t) 0 b := by
-    intro b hb
-    have hp := T.deltaIntegral_mul_deriv_sigma hm hx' hde (fun t ht ↦ hx t ht.1) hT.zero_mem hb
-    have c1 : T.deltaIntegral (fun t ↦ x' t * laplaceKernel T z t) 0 b =
-        T.deltaIntegral (fun t ↦ T.deltaExp (T.circleMinus (fun _ ↦ z)) (T.σ t) 0 * x' t) 0 b :=
-      T.deltaIntegral_congr_on (fun t _ ↦ by rw [laplaceKernel]; ring) 0 b
-    have c2 : T.deltaIntegral (fun t ↦ T.circleMinus (fun _ ↦ z) t *
-        T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0 * x t) 0 b =
-        -z * T.deltaIntegral (fun t ↦ x t * laplaceKernel T z t) 0 b := by
-      rw [← T.deltaIntegral_const_mul]
-      refine T.deltaIntegral_congr_on (fun t ht ↦ ?_) 0 b
-      have hne := one_add_mu_mul_ne_zero_of_isRegressive hz ht
-      rw [(deltaExp_circleMinus_sigma hz hT.zero_mem ht).1]
-      simp only [circleMinus, Complex.real_smul]
-      field_simp
-    rw [c1, hp, c2, T.deltaExp_self]
-    ring
+  have key := fun b (hb : b ∈ T) ↦ deltaIntegral_deriv_mul_laplaceKernel hT hz hx hx' hb
   refine ⟨hz, ?_⟩
   have hl := (hlim.sub_const (x 0)).add (hX.2.const_mul z)
   rw [zero_sub, neg_add_eq_sub] at hl
@@ -271,24 +296,16 @@ theorem hasLaplace_taylorMono (hT : IsT0 T) (k : ℕ) {z : ℂ} (hz : T.IsRegres
 /-- **Example 3.91.** `ℒ{e_α(·, 0)}(z) = 1 / (z - α)` provided `e_{α⊖z}(t, 0) → 0`. -/
 theorem hasLaplace_deltaExp (hT : IsT0 T) {α z : ℂ} (hα : T.IsRegressive (fun _ ↦ α))
     (hz : T.IsRegressive (fun _ ↦ z)) (hne : z ≠ α)
-    (hlim : Tendsto (fun t ↦ T.deltaExp (T.circleSub (fun _ ↦ α) (fun _ ↦ z)) t 0) (atTopT T) (𝓝 0)) :
+    (hlim : Tendsto (fun t ↦ T.deltaExp (T.circleSub (fun _ ↦ α) (fun _ ↦ z)) t 0) (atTopT T)
+      (𝓝 0)) :
     HasLaplace T (fun t ↦ T.deltaExp (fun _ ↦ α) t 0) z (1 / (z - α)) := by
   have hs : T.IsRegressive (T.circleSub (fun _ ↦ α) (fun _ ↦ z)) := hα.circleSub hz
   have hαz : α - z ≠ 0 := sub_ne_zero.mpr hne.symm
   have hzα : z - α ≠ 0 := sub_ne_zero.mpr hne
   have hF : ∀ t ∈ T.kappa, T.HasDeltaDerivAt
       (fun s ↦ 1 / (α - z) * T.deltaExp (T.circleSub (fun _ ↦ α) (fun _ ↦ z)) s 0)
-      (T.deltaExp (fun _ ↦ α) t 0 * laplaceKernel T z t) t := fun t ht ↦ by
-    convert (T.hasDeltaDerivAt_deltaExp hs hT.zero_mem ht.1).const_mul (1 / (α - z)) using 1
-    have hne' := hz.one_add_mu_smul_ne_zero ht.1
-    have hne'' := one_add_mu_mul_ne_zero_of_isRegressive hz ht.1
-    have h1 := T.circleSub_apply (fun _ ↦ α) (fun _ ↦ z) hne'
-    have h3 : T.deltaExp (T.circleSub (fun _ ↦ α) (fun _ ↦ z)) t 0 =
-        T.deltaExp (fun _ ↦ α) t 0 * T.deltaExp (T.circleMinus (fun _ ↦ z)) t 0 :=
-      T.deltaExp_circlePlus hα hz.circleMinus ht.1 hT.zero_mem
-    simp only [Complex.real_smul] at h1
-    rw [h1, h3, (deltaExp_circleMinus_sigma hz hT.zero_mem ht.1).1]
-    field_simp
+      (T.deltaExp (fun _ ↦ α) t 0 * laplaceKernel T z t) t := fun t ht ↦
+    hasDeltaDerivAt_deltaExp_circleSub hT.zero_mem hα hz hαz ht.1
   refine ⟨hz, ?_⟩
   have hrd : T.IsRdContinuous (fun t ↦ T.deltaExp (fun _ ↦ α) t 0 * laplaceKernel T z t) :=
     (isRdContinuous_deltaExp hα hT.zero_mem).mul (isRdContinuous_laplaceKernel hT.zero_mem hz)
